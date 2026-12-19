@@ -147,6 +147,9 @@ body{margin:0;background:radial-gradient(circle at 50% 40%,#34314a,var(--bg) 70%
   <button data-k="hoover" data-v="sooky" aria-pressed="false">Sooky</button>
   <button data-k="hoover" data-v="picker" aria-pressed="false">Mrs T</button>
   <button data-k="hoover" data-v="pickerm" aria-pressed="false">Mr T</button>
+  <button data-k="hoover" data-v="steam" data-label="Steam cleaner" aria-pressed="false">Steam cleaner</button>
+  <button data-k="hoover" data-v="barrel" data-label="Barrel" aria-pressed="false">Barrel</button>
+  <button data-k="hoover" data-v="hoverjet" data-label="Hover Jet" aria-pressed="false">Hover Jet</button>
   <button data-k="grimble" data-v="on" aria-pressed="false" title="On by default in the dinner hall and playground">Miss Grimble</button>
   <button data-k="gfx" data-v="A" aria-pressed="true" title="What Miss Grimble does when she catches you">Grimble: A Unplug</button>
   <button data-k="gfx" data-v="B" aria-pressed="false" title="She tips 3 hoovered items back out of your bag">B Tip the bag</button>
@@ -199,7 +202,7 @@ setInterval(() => { const ov = document.getElementById('over'), t = bsOn ? 0.6 :
 // Hoover sounds (the picks from the sound thread): motor loop per hoover that winds up with speed and down when
 // unplugged or at the bell, the damage clank when Miss Grimble catches you, the real school bell, a little gulp per item.
 let AC = null, AG = null, sndOn = true; const BUF = {}, SFILES = {tornado: 'tornado_loop.wav', bumble: 'bumble_loop.wav', sooky: 'sooky_loop.wav', clank: 'damage_clank.wav', bell: 'bell_short.mp3', amb_chat: 'amb_chat.mp3', amb_yard: 'amb_yard.mp3'};
-const MOTOR = {tornado: ['tornado', 1], bumble: ['bumble', 1], buffy: ['bumble', 0.78], sooky: ['sooky', 1]};   // Buffy borrows Bumble's grumble, lower
+const MOTOR = {tornado: ['tornado', 1], bumble: ['bumble', 1], buffy: ['bumble', 0.78], sooky: ['sooky', 1], hoverjet: ['sooky', 1.3], steam: ['tornado', 0.85], barrel: ['bumble', 0.9]};   // Buffy borrows Bumble's grumble, lower
 function audioOn() { if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
   try { AC = new (window.AudioContext || window.webkitAudioContext)(); AG = AC.createGain(); AG.gain.value = sndOn ? 1 : 0; AG.connect(AC.destination);
     for (const [k, f] of Object.entries(SFILES)) fetch('sounds/' + f).then(r => r.arrayBuffer()).then(b => AC.decodeAudioData(b)).then(b => BUF[k] = b).catch(() => {}); } catch (e) { AC = null; } }
@@ -268,7 +271,15 @@ const HOOVERS = {
   picker:  {file: null, name: 'Mrs T', look: 'teacherF', speed: 3.2, acc: 20, r: 0.2, reach: 0.62, turn: 14, cordless: true, onFoot: true, grab: 0.3},   // Craig 2026-12-19: a person with a litter picker, unlocked for the playground; one bit per grab
   pickerm: {file: null, name: 'Mr T', look: 'teacherM', speed: 3.2, acc: 20, r: 0.2, reach: 0.62, turn: 14, cordless: true, onFoot: true, grab: 0.3},
   sooky:   {file: null, build: 'sooky', powers: [{battery: 1.5, say: 'Power-up! Big battery: lasts longer'}, {reach: 1.4, say: 'Power-up! Twin brushes: wider suction'}], name: 'Sooky', speed: 2.3, acc: 26, r: 0.203, reach: 0.302, turn: 16, cordless: true, battery: 13, charge: 2.5},   // Craig 2026-12-19: no cord (speed halved from 4.6 at 18:25), ~13 s of driving per charge, pad refills in 2.5 s
+  // unlockables (Craig 2026-12-19), built in code by js/unlock3d.js; locked until enough stars in total (UNLOCK_NEED)
+  steam:    {file: null, build: 'steam', name: 'Steam cleaner', speed: 2.8, acc: 14, r: 0.2, reach: 0.42, turn: 9,
+    powers: [{speed: 1.2, acc: 1.25, say: 'Power-up! Pressure tank: faster'}, {reach: 1.4, say: 'Power-up! Wide steam wand: wider suction'}]},
+  barrel:   {file: null, build: 'barrel', name: 'Barrel', speed: 2.6, acc: 12, r: 0.22, reach: 0.46, turn: 9,
+    powers: [{reach: 1.35, say: 'Power-up! Long hose: wider suction'}, {speed: 1.2, acc: 1.25, say: 'Power-up! Rocket wheels: faster'}]},
+  hoverjet: {file: null, build: 'hoverjet', name: 'Hover Jet', speed: 3.6, acc: 18, r: 0.21, reach: 0.5, turn: 12, cordless: true, battery: 30, charge: 2.5,   // top unlockable: no cord, long battery, strong suction
+    powers: [{speed: 1.2, acc: 1.25, say: 'Power-up! Twin boosters: faster'}, {reach: 1.4, say: 'Power-up! Vortex intake: wider suction'}]},
 };
+const UNLOCK_NEED = {steam: 5, barrel: 8, hoverjet: 12};   // total stars across the areas; Hover Jet is the last to unlock (Craig)
 let ROOM = {x0: -5, x1: 5, z0: -4.5, z1: 4.5};           // three.js: x right, z towards camera
 const SOCKET = new THREE.Vector3(-2.75, 0.25, -4.42);      // on the back wall between the door and the first window
 let CORD_LEN = 11; const HV_SCALE = 0.675;   // Craig: hoovers 25% smaller, then a further 10% with the furniture (2026-12-13)
@@ -373,7 +384,12 @@ function sookyModel() { const m = new THREE.Group(), t = window.SookyBuild(THREE
   addEdges(t); t.traverse(o => { if (o.isMesh && o.name !== 'edge') o.castShadow = !/^face_(dome)/.test(o.name); }); return m; }
 function setSLook(k) { sLook = k; try { localStorage.setItem(SLOOK_KEY, k); } catch (e) {} if (!models.sooky) return;
   models.sooky = sookyModel(); PORTRAITS = null; if (S.hoover === 'sooky' && hv) { setHoover('sooky'); setPower(power); } }
-function codeModel(id) { return id === 'bumble' ? bumbleModel() : id === 'buffy' ? buffyModel() : id === 'sooky' ? sookyModel() : tornadoModel(); }
+// unlockable looks (Craig 2026-12-19): Hover Jet D Chrome, Steam cleaner C Teapot, Barrel A Lilac, or B Christmas tree from 1 Dec to 6 Jan
+function barrelLook() { const d = new Date(), m = d.getMonth(); return m === 11 || (m === 0 && d.getDate() <= 6) ? 'B' : 'A'; }
+function unlockModel(id) { const B = {hoverjet: ['HoverJetBuild', 'D'], steam: ['SteamBuild', 'C'], barrel: ['BarrelBuild', barrelLook()]}[id];
+  const m = new THREE.Group(), t = window[B[0]](THREE, B[1]); t.scale.setScalar(0.85 * HV_SCALE); m.add(t); m.userData = t.userData;
+  addEdges(t); t.traverse(o => { if (o.isMesh && o.name !== 'edge') o.castShadow = true; }); return m; }
+function codeModel(id) { if (UNLOCK_NEED[id]) return unlockModel(id); return id === 'bumble' ? bumbleModel() : id === 'buffy' ? buffyModel() : id === 'sooky' ? sookyModel() : tornadoModel(); }
 function setBLook(k) { bLook = k; try { localStorage.setItem(BLOOK_KEY, k); } catch (e) {} if (!models.bumble) return;
   models.bumble = bumbleModel(); PORTRAITS = null; if (S.hoover === 'bumble' && hv) { setHoover('bumble'); setPower(power); } }
 function setTLook(k) { tLook = k; try { localStorage.setItem(TLOOK_KEY, k); } catch (e) {} if (!models.tornado) return;
@@ -519,7 +535,6 @@ async function startLevel(k) {
   view.focus(); return true; }
 // hoover portraits for the picker: each 3D hoover rendered once, small
 let PORTRAITS = null;
-const UNLOOK = {hoverjet: 'A', steam: 'D', barrel: 'A'};   // unlockable looks shown on the picker (picks pending)
 function portraits() { if (PORTRAITS || !hv || !models.tornado) return PORTRAITS;
   try { const N = 256, rd = new THREE.WebGLRenderer({alpha: true, antialias: true, preserveDrawingBuffer: true}); rd.setSize(N, N); rd.setClearColor(0, 0);
     rd.outputEncoding = renderer.outputEncoding; rd.toneMapping = renderer.toneMapping;
@@ -527,10 +542,6 @@ function portraits() { if (PORTRAITS || !hv || !models.tornado) return PORTRAITS
     sc.add(new THREE.HemisphereLight(0xfff4e8, 0x5b4c63, 1.1)); const d = new THREE.DirectionalLight(0xffffff, 1.0); d.position.set(2, 4, 3); sc.add(d);
     PORTRAITS = {};
     for (const id of IDS) { const m = models[id].clone(); m.position.set(0, 0, 0); m.rotation.set(0, -0.6, 0); if (!HOOVERS[id].onFoot) m.scale.multiplyScalar(1 / HV_SCALE); sc.add(m);
-      const b = new THREE.Box3().setFromObject(m), ctr = b.getCenter(new THREE.Vector3()), sz = b.getSize(new THREE.Vector3()).length();
-      c.position.set(ctr.x + sz * 0.9, ctr.y + sz * 0.85, ctr.z + sz * 1.45); c.lookAt(ctr); rd.render(sc, c); PORTRAITS[id] = rd.domElement.toDataURL('image/png'); sc.remove(m); }
-    for (const [id, B, lk] of [['hoverjet', 'HoverJetBuild', UNLOOK.hoverjet], ['steam', 'SteamBuild', UNLOOK.steam], ['barrel', 'BarrelBuild', UNLOOK.barrel]]) { if (!window[B]) continue;   // unlockables: portraits only for now
-      const m = new THREE.Group(), p = window[B](THREE, lk); m.add(p); addEdges(p); m.rotation.set(0, -0.6, 0); sc.add(m);
       const b = new THREE.Box3().setFromObject(m), ctr = b.getCenter(new THREE.Vector3()), sz = b.getSize(new THREE.Vector3()).length();
       c.position.set(ctr.x + sz * 0.9, ctr.y + sz * 0.85, ctr.z + sz * 1.45); c.lookAt(ctr); rd.render(sc, c); PORTRAITS[id] = rd.domElement.toDataURL('image/png'); sc.remove(m); }
     rd.dispose(); if (rd.forceContextLoss) rd.forceContextLoss();
@@ -682,7 +693,7 @@ const starStr = n => '★'.repeat(n) + '☆'.repeat(3 - n);
 function endRound(left) {
   bell = true; sfx('bell', 0.7); const n = Math.max(1, mess.length), st = got >= n * 0.9 ? 3 : got >= n * 0.6 ? 2 : got >= n * 0.3 ? 1 : 0;
   const i = ORDER.indexOf(S.level); let msg = '';
-  if (!tryMode && st > (BEST[S.level] || 0)) { BEST[S.level] = st; try { localStorage.setItem('hoover3d_aberfoyle_stars', JSON.stringify(BEST)); } catch (e) {} }
+  if (!tryMode && st > (BEST[S.level] || 0)) { BEST[S.level] = st; try { localStorage.setItem('hoover3d_aberfoyle_stars', JSON.stringify(BEST)); } catch (e) {} lockUnlockables(); }
   if (st >= 2 && i + 1 < ORDER.length) { if (unlocked < i + 2) { unlocked = i + 2; saveUnlock(); lockButtons(); msg = `${LEVELS[ORDER[i + 1]].name[0].toUpperCase() + LEVELS[ORDER[i + 1]].name.slice(1)} unlocked! `; }
     msg += LEVELS[ORDER[i + 1]].soon ? '(it\'s coming soon) · R to go again · M for the map' : 'Press N for the next level · R to go again · M for the map'; }
   else if (st >= 2) msg = 'You cleaned the whole school! R to go again · M for the map';
@@ -735,7 +746,7 @@ function hooverScreen() {
 function enterBagSort(ids) {
   if (!ids.length) { bsWait = false; return; }
   bsOn = true; bsWait = true; keys = {}; steer = null;
-  const go = () => bsFrame.contentWindow.postMessage({type: 'bagsort:start', items: ids, hoover: HOOVERS[S.hoover].onFoot ? 'tornado' : S.hoover, sound: S.bsnd, music: true}, '*');
+  const go = () => bsFrame.contentWindow.postMessage({type: 'bagsort:start', items: ids, hoover: HOOVERS[S.hoover].onFoot ? 'tornado' : ({hoverjet: 'sooky', steam: 'tornado', barrel: 'bumble'})[S.hoover] || S.hoover, sound: S.bsnd, music: true}, '*');
   transition(S.trans, 'in', () => { bsFrame.style.visibility = 'visible'; if (bsReady) go(); else bsQueued = go; }, () => bsFrame.focus());
 }
 function exitBagSort(d) {
@@ -944,7 +955,13 @@ const UNLOCK_KEY = 'hoover3d_aberfoyle_unlocked';
 let BEST = {}; try { BEST = JSON.parse(localStorage.getItem('hoover3d_aberfoyle_stars') || '{}') || {}; } catch (e) {}
 let unlocked = 1; try { unlocked = Math.max(1, Math.min(ORDER.length, +localStorage.getItem(UNLOCK_KEY) || 1)); } catch (e) {}
 function pickerOpen() { return unlocked >= ORDER.length; }   // the litter picker comes free when the playground opens
-function lockPicker() { for (const [v, n] of [['picker', 'Mrs T'], ['pickerm', 'Mr T']]) { const b = document.querySelector(`#tray button[data-v='${v}']`); if (!b) continue; b.disabled = !pickerOpen(); b.textContent = (pickerOpen() ? '' : '🔒 ') + n; b.title = pickerOpen() ? '' : 'Unlocks when the playground opens'; } }
+const HV_ALL_KEY = 'hoover3d_hoovers_unlocked';
+function starTotal() { return Object.values(BEST).reduce((a, n) => a + (+n || 0), 0); }
+function hvOpen(id) { if (!UNLOCK_NEED[id]) return true; try { if (localStorage.getItem(HV_ALL_KEY)) return true; } catch (e) {} return starTotal() >= UNLOCK_NEED[id]; }
+function lockUnlockables() { for (const id in UNLOCK_NEED) { const b = document.querySelector(`#tray button[data-k='hoover'][data-v='${id}']`); if (!b) continue; const ok = hvOpen(id);
+  b.disabled = !ok; b.textContent = (ok ? '' : '🔒 ') + b.dataset.label; b.title = ok ? '' : `Unlocks at ${UNLOCK_NEED[id]} stars in total`; }
+  if (UNLOCK_NEED[indoorHv] && !hvOpen(indoorHv)) indoorHv = 'tornado'; }
+function lockPicker() { lockUnlockables(); for (const [v, n] of [['picker', 'Mrs T'], ['pickerm', 'Mr T']]) { const b = document.querySelector(`#tray button[data-v='${v}']`); if (!b) continue; b.disabled = !pickerOpen(); b.textContent = (pickerOpen() ? '' : '🔒 ') + n; b.title = pickerOpen() ? '' : 'Unlocks when the playground opens'; } }
 function saveUnlock() { try { localStorage.setItem(UNLOCK_KEY, String(unlocked)); } catch (e) {} }
 function lockButtons() { ORDER.forEach((k, i) => { const b = $('tray').querySelector(`button[data-k="level"][data-v="${k}"]`); if (!b) return;
   const soon = LEVELS[k].soon; b.disabled = soon || i >= unlocked; lockPicker(); b.textContent = (soon ? '' : i >= unlocked ? '🔒 ' : '') + b.dataset.label + (soon ? ' (soon)' : ''); b.title = soon ? 'Being tweaked, coming soon' : i >= unlocked ? 'Get 2 stars on the level before to unlock' : ''; }); }
@@ -985,9 +1002,9 @@ window.__game = {THREE, LIT, scene, ITEM_SCALE, addEdges, push, freeSpot, popTex
   get weights() { return (LITTER[S.level] || [0, {}])[1]; }, get stun() { return stun; }};
 window.__title3d = {play: hideTitle, menusOn, startLevel, portraits, hooverModel: id => codeModel(id),   // hooverModel for js/intro3d.js
  
-  get hoover() { return S.hoover; }, get picks() { return {indoor: indoorHv, teacher: teacherHv}; }, get pickerOpen() { return pickerOpen(); }, get tangles() { return tangles.map(t => ({x: t.o.position.x, z: t.o.position.z, kind: t.kind[0]})); }, get tangleT() { return tangleT; }, setHoover(id) { const b = $('tray').querySelector(`button[data-k="hoover"][data-v="${id}"]`); if (b && S.hoover !== id) b.click(); },
+  get hoover() { return S.hoover; }, get picks() { return {indoor: indoorHv, teacher: teacherHv}; }, get pickerOpen() { return pickerOpen(); }, hvOpen, get starTotal() { return starTotal(); }, get tangles() { return tangles.map(t => ({x: t.o.position.x, z: t.o.position.z, kind: t.kind[0]})); }, get tangleT() { return tangleT; }, setHoover(id) { const b = $('tray').querySelector(`button[data-k="hoover"][data-v="${id}"]`); if (b && S.hoover !== id) b.click(); },
   get levels() { return ORDER.map((k, i) => ({id: k, name: LEVELS[k].name, open: i < unlocked && !LEVELS[k].soon, soon: !!LEVELS[k].soon, stars: BEST[k] || 0, litter: (LITTER[k] || [0])[0], grimble: !!LEVELS[k].grimble, litterbug: !!LEVELS[k].litterbug})); },
-  get level() { return S.level; }, round: ROUND, unlockAll() { unlocked = ORDER.length; saveUnlock(); lockButtons(); }, get sound() { return $('sndbtn').getAttribute('aria-pressed') === 'true'; }, toggleSound() { $('sndbtn').click(); }, LIT, THREE};
+  get level() { return S.level; }, round: ROUND, unlockAll() { unlocked = ORDER.length; saveUnlock(); try { localStorage.setItem(HV_ALL_KEY, '1'); } catch (e) {} lockButtons(); }, get sound() { return $('sndbtn').getAttribute('aria-pressed') === 'true'; }, toggleSound() { $('sndbtn').click(); }, LIT, THREE};
 window.__hoover = {get battery() { return {battery, charging, flat, x: hv.position.x, z: hv.position.z}; }, setBattery(b) { battery = b; }, catchMe(k) { S.gfx = k; grim.visible = true; stun = 0; grimCatch(1, 0); }, eatSome(n) { for (const m of mess.filter(m => m.item && m.obj.visible).slice(0, n)) { m.obj.visible = false; m.eaten = 1; m.eatT = performance.now(); got++; bagIds.push(m.item); } }, ring() { t0 = performance.now() - ROUND * 1000; }, get state() { return {bagIds: bagIds.slice(), bell, bsOn, litter: mess.filter(m => m.item).length}; }};   // for testing
 tick();
 }

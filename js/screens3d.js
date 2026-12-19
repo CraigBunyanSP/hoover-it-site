@@ -93,7 +93,7 @@ const COMB = {
 };
 function buildCards() {
   const nar = innerWidth < 640, L = nar ? COMB.nar : COMB.wide, r = nar ? 92 : 96, Wr = R3 * r, h = HVS[sel], stars = starTotal();
-  const COL = {tornado: '#ff7eb6', bumble: '#8fc9f0', buffy: '#f2d65c', sooky: '#b8e0c8', picker: '#c8e6a0', pickerm: '#ffc9a8'};
+  const COL = {tornado: '#ff7eb6', bumble: '#8fc9f0', buffy: '#f2d65c', sooky: '#b8e0c8', picker: '#c8e6a0', pickerm: '#ffc9a8', steam: '#cfe3ff', barrel: '#e3d4ff', hoverjet: '#ffd9b0'};
   const gw = Wr * L.cols + Wr / 2, gh = 2 * r + (L.rows - 1) * 1.5 * r, W = Math.max(gw + 20, nar ? 600 : 1000), ox = (W - gw) / 2, oy = 14;
   const pos = (c, rw) => ({x: ox + Wr / 2 + c * Wr + (rw % 2 ? Wr / 2 : 0), y: oy + r + rw * 1.5 * r});
   const py = oy + gh + 22, pw = nar ? 580 : 680, VH = py + 164;
@@ -102,7 +102,7 @@ function buildCards() {
     + `<pattern id="pkhatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="9" height="9" fill="#f4ead8"/><line x1="0" y1="0" x2="0" y2="9" stroke="#d6c6ae" stroke-width="1.4"/></pattern></defs>`;
   for (const [c, rw] of L.fill) { const p = pos(c, rw); s += `<polygon points="${hp(p.x, p.y, r - 3)}" fill="#f7ecdd" stroke="#d9c4b0" stroke-width="2" stroke-dasharray="6 6"/><text x="${p.x}" y="${p.y + 6}" text-anchor="middle" font-size="18" fill="#b69c88">?</text><text x="${p.x}" y="${p.y + r * 0.42}" text-anchor="middle" font-size="12.5" fill="#b69c88">more to come</text>`; }
   HVS.forEach((v, i) => { const on = i === sel, at = L.at[v.id]; if (!at) return; const p = pos(...at), x = p.x, y = p.y, w = r * 1.3;
-    const sketch = !!v.need && stars < v.need, lk = sketch || (v.lock && v.lock()), img = portrait(v.id);
+    const sketch = !!v.need && !T.hvOpen(v.id), lk = sketch || (v.lock && v.lock()), img = portrait(v.id);
     s += `<g class="card${on ? ' on' : ''}" data-i="${i}" tabindex="0" role="button" aria-pressed="${on}" aria-label="${v.n}${lk ? ' (locked)' : ''}" filter="url(#pkds)">`
       + `<polygon class="bg" points="${hp(x, y, r - 3)}" fill="${sketch ? 'url(#pkhatch)' : on ? COL[v.id] || '#fff' : lk ? '#e8e2dc' : '#fff'}" stroke="${sketch ? '#8a7563' : '#3b1f5c'}" stroke-width="4"${sketch ? ' stroke-dasharray="14 5"' : ''}/>`
       + (img ? `<image href="${img}" x="${x - w / 2}" y="${y - w / 2 - r * 0.14}" width="${w}" height="${w}" ${on && !lk ? 'class="pkbob"' : ''}${sketch ? ' filter="url(#pkpencil)"' : lk ? ' opacity=".45"' : ''}/>` : '')
@@ -113,8 +113,8 @@ function buildCards() {
     s += '</g>';
     if (on) s += `<polygon points="${hp(x, y, r + 4)}" fill="none" stroke="#ff3f97" stroke-width="6" pointer-events="none"/>`;
     else if (chosen(v.id)) s += `<polygon points="${hp(x, y, r + 3)}" fill="none" stroke="#ff3f97" stroke-width="3" stroke-dasharray="8 6" pointer-events="none"/>`; });
-  const px = W / 2 - pw / 2, need = h.need, earned = need && stars >= need;
-  const body = need ? (earned ? `Unlocked with ${need} stars! ${h.n} is still being built and arrives in the game soon.` : `Locked: earn ${need} stars in total to unlock it. You have ${stars}. ` + h.blurb) : h.blurb;
+  const px = W / 2 - pw / 2, need = h.need, earned = need && T.hvOpen(h.id);
+  const body = need ? (earned ? h.blurb : `Locked: earn ${need} stars in total to unlock it. You have ${stars}. ` + h.blurb) : h.blurb;
   const words = body.split(' '), lines = ['']; for (const wd of words) { if ((lines[lines.length - 1] + ' ' + wd).length > (nar ? 66 : 80)) lines.push(wd); else lines[lines.length - 1] += (lines[lines.length - 1] ? ' ' : '') + wd; }
   s += `<rect x="${px}" y="${py}" width="${pw}" height="150" rx="18" fill="${need && !earned ? '#fbf5ec' : '#fff'}" stroke="#3b1f5c" stroke-width="3"/><text x="${px + 22}" y="${py + 36}" font-size="26" font-weight="600" fill="${need && !earned ? '#8a7563' : '#ff3f97'}">${h.n} <tspan font-size="16" fill="#3b1f5c" font-weight="500">${need && !earned ? '🔒︎ Unlockable · ' : ''}${h.tag}</tspan></text>`;
   lines.slice(0, 3).forEach((l, j) => { s += `<text x="${px + 22}" y="${py + 62 + j * 19}" font-size="14.5" fill="#3b1f5c">${l}</text>`; });

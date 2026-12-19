@@ -26,13 +26,19 @@ function sndSplat() { const a = ac(); if (!a) return; const t = a.currentTime;
 function sndPop(p) { const a = ac(); if (!a) return; const t = a.currentTime, o = a.createOscillator(), g = a.createGain(); o.type = 'triangle';
   o.frequency.setValueAtTime(320 * p, t); o.frequency.exponentialRampToValueAtTime(980 * p, t + 0.07); g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
   o.connect(g).connect(a.destination); o.start(t); o.stop(t + 0.1); }
+// the hoover's own motor loop from the game (Buffy borrows Bumble's grumble, lower, as in the game)
+const MOTOR = {tornado: ['tornado', 1], bumble: ['bumble', 1], buffy: ['bumble', 0.78], sooky: ['sooky', 1]}, LOOPS = {};
+function loadLoop(k) { const a = ac(); if (!a || LOOPS[k]) return; LOOPS[k] = fetch(`sounds/${k}_loop.wav`).then(r => r.arrayBuffer()).then(b => a.decodeAudioData(b)).catch(() => null); }
 let motor = null;
-function motorOn() { const a = ac(); if (!a || motor) return; const t = a.currentTime, n = noise(a, 2); n.loop = true;
-  const f = a.createBiquadFilter(), o = a.createOscillator(), og = a.createGain(), g = a.createGain(); f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = 0.7;
-  o.type = 'sawtooth'; o.frequency.value = 92; og.gain.value = 0.05; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.16, t + 0.3);
-  n.connect(f).connect(g); o.connect(og).connect(g); g.connect(a.destination); n.start(t); o.start(t); motor = {n, o, g, f}; }
-function motorOff() { if (!motor || !AC) return; const t = AC.currentTime, m = motor; motor = null; m.g.gain.cancelScheduledValues(t); m.g.gain.setValueAtTime(m.g.gain.value, t);
-  m.g.gain.linearRampToValueAtTime(0, t + 0.35); m.o.frequency.linearRampToValueAtTime(40, t + 0.35); setTimeout(() => { try { m.n.stop(); m.o.stop(); } catch (e) {} }, 450); }
+function motorOn(id) { const a = ac(); if (!a || motor) return; const [k, base] = MOTOR[id] || MOTOR.tornado; loadLoop(k); const m = motor = {g: a.createGain(), src: null};
+  m.g.gain.value = 0; m.g.connect(a.destination);
+  LOOPS[k].then(buf => { if (!buf || motor !== m) return; const t = a.currentTime, src = a.createBufferSource(); src.buffer = buf; src.loop = true; m.src = src;
+    src.playbackRate.setValueAtTime(0.45 * base, t); src.playbackRate.setTargetAtTime(1.05 * base, t, 0.25); m.g.gain.setTargetAtTime(0.42, t, 0.15); src.connect(m.g); src.start(t); }); }
+function motorOff() { if (!motor || !AC) return; const t = AC.currentTime, m = motor; motor = null; m.g.gain.setTargetAtTime(0, t, 0.25);
+  if (m.src) m.src.playbackRate.setTargetAtTime(0.35, t, 0.3); setTimeout(() => { try { m.src && m.src.stop(); m.g.disconnect(); } catch (e) {} }, 1200); }
+// menu music (Ruaridh's track) starts with the intro. Browsers only allow sound after a click or key on a cold load,
+// so if it's blocked the intro waits on the hex screen with a "tap to start" prompt (Craig 2026-12-19: music from the title).
+function musicStart() { const m = window.__music; if (!m || !T.sound) return Promise.resolve(true); m.volume = Math.max(m.volume, 0.45); return m.play().then(() => true, () => false); }
 
 // ---- the intro itself
 let cur = null;
@@ -60,12 +66,12 @@ function play() {
   const fs = Math.min(W * 0.15, H * 0.2), ty = H * 0.45, sfs = Math.max(16, fs * 0.21), sy = ty + fs * 0.98, ROT = -3 * Math.PI / 180;
   const FONT = s => `600 ${s}px Fredoka, system-ui, sans-serif`;
   const items = [];   // {kind, x, y, r|ch, size, eaten, suck}
-  const layText = (str, size, cx, cy, rot, kind, R) => { g.font = FONT(size); const tw = g.measureText(str).width; let x = -tw / 2;
-    for (const ch of str) { const cw = g.measureText(ch).width; if (ch !== ' ') { const lx = x + cw / 2, px = cx + lx * Math.cos(rot), py = cy + lx * Math.sin(rot);
-      items.push({kind, ch, size, x: px, y: py, rot, R, i: items.length}); } x += cw; } return tw; };
+  const layText = (str, size, cx, cy, rot, kind, R, track = 0) => { g.font = FONT(size); const tw = g.measureText(str).width + track * size * (str.length - 1); let x = -tw / 2;
+    for (const ch of str) { const cw = g.measureText(ch).width + track * size; if (ch !== ' ') { const lx = x + (cw - track * size) / 2, px = cx + lx * Math.cos(rot), py = cy + lx * Math.sin(rot);
+      items.push({kind, ch, size, x: px, y: py, rot, R, i: items.length}); } x += cw; } return tw; };   // track: extra letter spacing (Craig 2026-12-19: the subtitle was too tight)
   let titleW = 0, subW = 0; const rnd = rng(1797);
   function layout() {
-    items.length = 0; titleW = layText('Hoover It!', fs, W / 2, ty, ROT, 'title', fs * 0.95); subW = layText('a game by Ruaridh Bunyan', sfs, W / 2, sy, 0, 'sub', fs * 0.55);
+    items.length = 0; titleW = layText('Hoover It!', fs, W / 2, ty, ROT, 'title', fs * 0.95); subW = layText('a game by Ruaridh Bunyan', sfs, W / 2, sy, 0, 'sub', fs * 0.55, 0.06);
     // the splat: a cluster of overlapping blobs, a few drips and flung droplets
     const rx = titleW * 0.6, ry = fs * 0.62;
     for (let k = 0; k < 46; k++) { const a = rnd() * 6.283, d = Math.sqrt(rnd()) * 0.82, x = W / 2 + Math.cos(a) * rx * d, y = ty + Math.sin(a) * ry * d;
@@ -112,7 +118,9 @@ function play() {
   let clockT = 0, last = performance.now(), raf = 0, done = false, phase = 'show', endT = 0, hvPos = null, heading = Math.PI / 2, splatted = false, eaten = 0, shake = 0, slurp = false;
   const total = items.length;
   const fontsReady = (document.fonts && document.fonts.load ? Promise.race([document.fonts.load(FONT(100)), new Promise(r => setTimeout(r, 1500))]) : Promise.resolve()).then(() => { layout(); });
-  let started = false; fontsReady.then(() => { started = true; });
+  let started = false, gate = false;
+  const begin = () => { if (started || done) return; gate = false; started = true; ac(); loadLoop((MOTOR[id] || MOTOR.tornado)[0]); };
+  fontsReady.then(() => musicStart()).then(ok => { if (ok && (!navigator.userActivation || navigator.userActivation.hasBeenActive || (ac() && true))) begin(); else gate = true; });
 
   function nozzle() { if (!hvPos) return null; const p = hvPos.clone().add(new THREE.Vector3(Math.sin(heading) * nozzleOff, 0, Math.cos(heading) * nozzleOff)); return toScreen(p); }
   function drawPiece(c, it, x, y, s, rot) {
@@ -120,13 +128,17 @@ function play() {
     if (it.kind === 'blob' || it.kind === 'drop') { c.beginPath(); c.arc(x, y, it.r * s, 0, 6.283); c.fillStyle = it.mint ? MINT : PINK; c.fill(); return; }
     c.save(); c.translate(x, y); c.rotate(rot); c.scale(s, s); c.font = FONT(it.size); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
     if (it.kind === 'title') { c.fillStyle = INK; c.fillText(it.ch, 0, it.size * 0.07); c.lineWidth = it.size * 0.15; c.strokeStyle = INK; c.strokeText(it.ch, 0, 0); c.fillStyle = '#fff'; c.fillText(it.ch, 0, 0); }
-    else { c.lineWidth = it.size * 0.28; c.strokeStyle = CREAM; c.strokeText(it.ch, 0, 0); c.fillStyle = INK; c.fillText(it.ch, 0, 0); }
+    else { c.fillStyle = INK; c.fillText(it.ch, 0, 0); }
     c.restore();
   }
   function frame(now) {
     raf = requestAnimationFrame(frame);
     const dt = Math.min(0.05, (now - last) / 1000); last = now; if (started) clockT += dt; const t = clockT;   // capped steps, so a busy first load slows the intro rather than skipping it
     g.clearRect(0, 0, W, H); tg.clearRect(0, 0, W, H);
+    if (gate) { const k = 1 + 0.04 * Math.sin(now / 260), r = Math.min(W, H) * 0.16; g.save(); g.translate(W / 2, H / 2); g.scale(k, k);
+      g.beginPath(); hexPath(g, 0, 0, r); g.fillStyle = PINK; g.fill(); g.lineWidth = 5; g.strokeStyle = INK; g.lineJoin = 'round'; g.stroke();
+      g.beginPath(); g.moveTo(-r * 0.16, -r * 0.24); g.lineTo(r * 0.26, 0); g.lineTo(-r * 0.16, r * 0.24); g.closePath(); g.fillStyle = '#fff'; g.fill();
+      g.font = FONT(Math.max(16, r * 0.2)); g.textAlign = 'center'; g.fillStyle = INK; g.fillText('Tap or press any key', 0, r * 1.35); g.restore(); }
     // splat: thrown at the screen (big, see-through), squashes flat on impact and wobbles to rest
     const ts = t - T_SPLAT; let sx = 1, syy = 1, al = 1, blobS = 1;
     if (!still) { if (ts < 0) { al = 0; blobS = 0; } else if (ts < 0.13) { const k = ts / 0.13; sx = syy = 2.4 - 1.4 * k * k; al = k; blobS = 0; }
@@ -155,7 +167,7 @@ function play() {
     // the hoover drives the route, sucking up whatever comes near its nozzle
     if (rd && !still) {
       const td = t - T_DRIVE;
-      if (td >= 0 && phase === 'show') { phase = 'drive'; hvG.visible = true; motorOn(); }
+      if (td >= 0 && phase === 'show') { phase = 'drive'; hvG.visible = true; motorOn(id); }
       if (phase === 'drive' || phase === 'hop') {
         let speed = 0;
         if (phase === 'drive') { const k = clamp(td / DRIVE, 0, 1), pu = k < 0.9 ? k : 0.9 + 0.1 * Math.sin((k - 0.9) / 0.1 * Math.PI / 2);   // eases to a stop at the end
@@ -202,9 +214,10 @@ function play() {
       if (el < TT) requestAnimationFrame(step); else end(); };
     requestAnimationFrame(step);
   }
-  const onKey = e => { if (!cur) return; e.preventDefault(); e.stopImmediatePropagation(); ac(); if (!done) finish(true); };
+  const tapped = () => { if (gate) { musicStart(); begin(); return; } ac(); if (!done) finish(true); };
+  const onKey = e => { if (!cur) return; e.preventDefault(); e.stopImmediatePropagation(); tapped(); };
   const onResize = () => { if (!done) finish(false); };
-  box.addEventListener('pointerdown', e => { e.preventDefault(); ac(); if (!done) finish(true); });
+  box.addEventListener('pointerdown', e => { e.preventDefault(); tapped(); });
   addEventListener('keydown', onKey, true); addEventListener('resize', onResize);
   cur = {finish: () => { if (!done) finish(false); }};
   raf = requestAnimationFrame(frame);
