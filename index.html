@@ -147,10 +147,6 @@ body{margin:0;background:radial-gradient(circle at 50% 40%,#34314a,var(--bg) 70%
   <button data-k="hoover" data-v="sooky" aria-pressed="false">Sooky</button>
   <button data-k="hoover" data-v="picker" aria-pressed="false">Mrs T</button>
   <button data-k="hoover" data-v="pickerm" aria-pressed="false">Mr T</button>
-  <button data-k="slook" data-v="A" aria-pressed="true" title="White and mint">Sooky look: A Classic</button>
-  <button data-k="slook" data-v="B" aria-pressed="false" title="Red with black spots, two antennae">B Ladybird</button>
-  <button data-k="slook" data-v="C" aria-pressed="false" title="Charcoal with neon pink">C Puck</button>
-  <button data-k="slook" data-v="D" aria-pressed="false" title="Silver and lilac, glass dome, rim lights">D Saucer</button>
   <button data-k="grimble" data-v="on" aria-pressed="false" title="On by default in the dinner hall and playground">Miss Grimble</button>
   <button data-k="gfx" data-v="A" aria-pressed="true" title="What Miss Grimble does when she catches you">Grimble: A Unplug</button>
   <button data-k="gfx" data-v="B" aria-pressed="false" title="She tips 3 hoovered items back out of your bag">B Tip the bag</button>
@@ -370,7 +366,7 @@ function buffyModel() { const m = new THREE.Group(), t = window.BuffyBuild(THREE
   addEdges(t); t.traverse(o => { if (o.isMesh && o.name !== 'edge') o.castShadow = !/^face_(glide|flame|bubble)/.test(o.name); }); return m; }
 function setFLook(k) { fLook = k; try { localStorage.setItem(FLOOK_KEY, k); } catch (e) {} if (!models.buffy) return;
   models.buffy = buffyModel(); PORTRAITS = null; if (S.hoover === 'buffy' && hv) { setHoover('buffy'); setPower(power); } }
-const SLOOK_KEY = 'hoover3d_sooky_look'; let sLook = 'A'; try { sLook = localStorage.getItem(SLOOK_KEY) || 'A'; } catch (e) {}
+const SLOOK_KEY = 'hoover3d_sooky_look'; let sLook = 'A';   // Craig 2026-12-19: Sooky look A Classic picked
 for (const o of document.querySelectorAll('#tray button[data-k="slook"]')) o.setAttribute('aria-pressed', o.dataset.v === sLook);
 function sookyModel() { const m = new THREE.Group(), t = window.SookyBuild(THREE, sLook); t.scale.setScalar(0.85 * HV_SCALE); m.add(t); m.userData = t.userData;
   addEdges(t); t.traverse(o => { if (o.isMesh && o.name !== 'edge') o.castShadow = !/^face_(dome)/.test(o.name); }); return m; }
