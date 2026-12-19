@@ -3,7 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hoover It! 3D: Aberfoyle levels</title>
+<title>Hoover It! | a free hoover game by Ruaridh Bunyan</title>
+<meta name="description" content="Hoover It! is a free 3D browser game by Ruaridh Bunyan. Pick a hoover, race the school bell and suck up the litter in a Scottish primary school before your power cord gets tangled.">
+<meta name="author" content="Ruaridh Bunyan">
+<link rel="canonical" href="https://hoover-it.vercel.app/">
+<meta name="theme-color" content="#ff3f97">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Hoover It!">
+<meta property="og:title" content="Hoover It! | a free hoover game by Ruaridh Bunyan">
+<meta property="og:description" content="Hoover It! is a free 3D browser game by Ruaridh Bunyan. Pick a hoover, race the school bell and suck up the litter in a Scottish primary school before your power cord gets tangled.">
+<meta property="og:url" content="https://hoover-it.vercel.app/">
+<meta property="og:image" content="https://hoover-it.vercel.app/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hoover It! title in pink splat letters, a game by Ruaridh Bunyan">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Hoover It! | a free hoover game by Ruaridh Bunyan">
+<meta name="twitter:description" content="Hoover It! is a free 3D browser game by Ruaridh Bunyan. Pick a hoover, race the school bell and suck up the litter in a Scottish primary school before your power cord gets tangled.">
+<meta name="twitter:image" content="https://hoover-it.vercel.app/og-image.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Hoover It!","url":"https://hoover-it.vercel.app/","description":"Hoover It! is a free 3D browser game by Ruaridh Bunyan. Pick a hoover, race the school bell and suck up the litter in a Scottish primary school before your power cord gets tangled.","author":{"@type":"Person","name":"Ruaridh Bunyan"},"genre":"Arcade","gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","isAccessibleForFree":true,"image":"https://hoover-it.vercel.app/og-image.jpg"}</script>
 <meta name="claude:search" content="A playable 3D build of the Hoover It! game set in a Victorian Scottish primary school: classrooms with blackboards and blue chairs, and a dinner hall with long folding tables, each seen as a soft-lit cutaway diorama through a hexagon window. Hoover up crumbs and litter before the bell while your power cord trails behind; earn two stars to unlock the next room. After the bell, the hoover bag bursts onto a sorting mat for a recycling mini game: drag each bit of litter into the right bin.">
 
 <link href="lib/fonts/fredoka.css" rel="stylesheet">
@@ -90,9 +108,17 @@ body{margin:0;background:radial-gradient(circle at 50% 40%,#34314a,var(--bg) 70%
 #over small{display:block;font-size:16px;font-weight:500}
 #bs{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:40;visibility:hidden;background:#f1cfdd}
 #tfx{position:fixed;inset:0;width:100%;height:100%;z-index:41;pointer-events:none}
+.seo{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 </style>
 </head>
 <body>
+<section class="seo" aria-label="About Hoover It!">
+<h1>Hoover It!: a game by Ruaridh Bunyan</h1>
+<p>Hoover It! is a free 3D browser game made by Ruaridh Bunyan. You are a hoover let loose in a Victorian Scottish primary school, and you have 60 seconds before the bell to suck up every crumb and bit of litter.</p>
+<p>Your hoover is plugged in, so its power cord trails behind you, wraps around desks and chairs and can get tangled. Plan your route, earn up to three stars, and unlock the next room: four classrooms, the dinner hall and finally the playground.</p>
+<p>Choose your hoover: Tornado, Bumble or Buffy, and unlock more such as Sooky the cordless robot. After each round, sort what you hoovered into the right recycling bins in the Bag Sort mini game, then put your name on the leaderboard.</p>
+<p>Plays in any modern web browser, including Chromebooks. No download needed.</p>
+</section>
 <div id="slab"></div>
 <canvas id="view" tabindex="0" aria-label="Hoover It! game view"></canvas>
 <svg id="rim"></svg>
