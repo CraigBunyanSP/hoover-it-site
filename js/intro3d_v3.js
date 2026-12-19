@@ -43,7 +43,8 @@ function musicStart() { const m = window.__music; if (!m || !T.sound) return Pro
 // ---- the intro itself
 let cur = null;
 function play() {
-  if (cur) cur.finish();
+  if (cur) cur.kill();
+  if (!innerWidth || !innerHeight) { requestAnimationFrame(play); return; }   // the claude.ai viewer sizes its frame after the page loads
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const W = innerWidth, H = innerHeight, dpr = Math.min(2, devicePixelRatio || 1);
   const box = document.createElement('section'); box.id = 'intro'; box.setAttribute('aria-label', 'Hoover It! A game by Ruaridh Bunyan');
@@ -199,7 +200,8 @@ function play() {
   // hex ripple bloom out from the hoover (the game's screen change), revealing the start menu
   function finish(anim) {
     if (done) return; done = true; motorOff();
-    const end = () => { cancelAnimationFrame(raf); box.remove(); fx.remove(); if (rd) { mdl && mdl.traverse(o => { if (o.geometry) o.geometry.dispose(); }); rd.dispose(); if (rd.forceContextLoss) rd.forceContextLoss(); } cur = null; removeEventListener('keydown', onKey, true); removeEventListener('resize', onResize); };
+    const end = () => { cancelAnimationFrame(raf); box.remove(); fx.remove(); if (rd) { mdl && mdl.traverse(o => { if (o.geometry) o.geometry.dispose(); }); rd.dispose(); if (rd.forceContextLoss) rd.forceContextLoss(); } if (cur && cur.box === box) cur = null; removeEventListener('keydown', onKey, true); removeEventListener('resize', onResize); };
+    if (anim === 'now') { end(); return; }
     if (!anim || still) { box.style.transition = 'opacity .35s'; box.style.opacity = 0; setTimeout(end, 360); return; }
     const o = hvPos ? toScreen(hvPos.clone().setY(nozzleOff * 0.5)) : {x: W / 2, y: H / 2}, s = Math.max(W, H) / 10, w = R3 * s, tiles = [];
     for (let row = -1; row < H / (1.5 * s) + 1; row++) for (let c = -1; c < W / w + 1; c++) tiles.push({x: c * w + (row & 1 ? w / 2 : 0), y: row * 1.5 * s});
@@ -216,10 +218,10 @@ function play() {
   }
   const tapped = () => { if (gate) { musicStart(); begin(); return; } ac(); if (!done) finish(true); };
   const onKey = e => { if (!cur) return; e.preventDefault(); e.stopImmediatePropagation(); tapped(); };
-  const onResize = () => { if (!done) finish(false); };
+  let rsz = 0; const onResize = () => { clearTimeout(rsz); rsz = setTimeout(() => { if (!done && cur) play(); }, 150); };   // a resize lays the intro out again from the start
   box.addEventListener('pointerdown', e => { e.preventDefault(); tapped(); });
   addEventListener('keydown', onKey, true); addEventListener('resize', onResize);
-  cur = {finish: () => { if (!done) finish(false); }};
+  cur = {finish: () => { if (!done) finish(false); }, kill: () => { clearTimeout(rsz); if (!done) finish('now'); }, box};
   raf = requestAnimationFrame(frame);
 }
 
