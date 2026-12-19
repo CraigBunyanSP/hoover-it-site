@@ -63,7 +63,7 @@ function play() {
     bg.fillStyle = v; bg.fillRect(0, 0, W, H); }
 
   // layout: the title, its splat and the subtitle, as separate pieces the hoover can eat one by one
-  const fs = Math.min(W * 0.15, H * 0.2), ty = H * 0.45, sfs = Math.max(16, fs * 0.21), sy = ty + fs * 0.98, ROT = -3 * Math.PI / 180;
+  const fs = Math.min(W * 0.15, H * 0.2), ty = H * 0.45, sfs = Math.max(16, fs * 0.21), sy = ty + fs * 1.14, ROT = -3 * Math.PI / 180;
   const FONT = s => `600 ${s}px Fredoka, system-ui, sans-serif`;
   const items = [];   // {kind, x, y, r|ch, size, eaten, suck}
   const layText = (str, size, cx, cy, rot, kind, R, track = 0) => { g.font = FONT(size); const tw = g.measureText(str).width + track * size * (str.length - 1); let x = -tw / 2;
@@ -78,7 +78,7 @@ function play() {
       items.push({kind: 'blob', x, y, r: fs * (0.2 + rnd() * 0.16) * (1.1 - d * 0.4), R: fs * 1.05}); }
     for (let k = 0; k < 16; k++) { const a = k / 16 * 6.283 + rnd() * 0.3, x = W / 2 + Math.cos(a) * rx * 0.95, y = ty + Math.sin(a) * ry * 0.95;
       items.push({kind: 'blob', x, y, r: fs * (0.1 + rnd() * 0.1), R: fs * 1.05}); }
-    for (let k = 0; k < 5; k++) { const x = W / 2 + (rnd() - 0.5) * rx * 1.5, len = fs * (0.25 + rnd() * 0.45);   // drips run down from the bottom edge
+    for (let k = 0; k < 5; k++) { const x = W / 2 + (rnd() - 0.5) * rx * 1.5, len = fs * (0.15 + rnd() * 0.25);   // drips run down from the bottom edge
       for (let j = 0; j < 5; j++) items.push({kind: 'blob', x, y: ty + ry * 0.7 + len * j / 4, r: fs * (0.075 - j * 0.006), R: fs * 1.05}); }
     for (let k = 0; k < 22; k++) { const a = rnd() * 6.283, d = 1.15 + rnd() * 0.75;
       items.push({kind: 'drop', x: W / 2 + Math.cos(a) * rx * d, y: ty + Math.sin(a) * ry * d * 1.1, r: fs * (0.025 + rnd() * 0.05), mint: rnd() < 0.25, R: fs * 1.15, d}); }
@@ -120,7 +120,7 @@ function play() {
   const fontsReady = (document.fonts && document.fonts.load ? Promise.race([document.fonts.load(FONT(100)), new Promise(r => setTimeout(r, 1500))]) : Promise.resolve()).then(() => { layout(); });
   let started = false, gate = false;
   const begin = () => { if (started || done) return; gate = false; started = true; ac(); loadLoop((MOTOR[id] || MOTOR.tornado)[0]); };
-  fontsReady.then(() => musicStart()).then(ok => { if (ok && (!navigator.userActivation || navigator.userActivation.hasBeenActive || (ac() && true))) begin(); else gate = true; });
+  fontsReady.then(() => musicStart()).then(ok => { if (ok) begin(); else gate = true; });
 
   function nozzle() { if (!hvPos) return null; const p = hvPos.clone().add(new THREE.Vector3(Math.sin(heading) * nozzleOff, 0, Math.cos(heading) * nozzleOff)); return toScreen(p); }
   function drawPiece(c, it, x, y, s, rot) {
