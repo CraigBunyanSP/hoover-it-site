@@ -465,10 +465,10 @@ const MoreOpts2 = function (THREE) {
   // ---------- coloured paper napkin (paper & card)
   const napTex = (bg, fg, dots) => canvasTex(256, 256, (c, w, h) => { c.fillStyle = bg; c.fillRect(0, 0, w, h); c.strokeStyle = fg; c.lineWidth = 6; c.strokeRect(14, 14, w - 28, h - 28);
     c.fillStyle = fg; if (dots) for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) { c.beginPath(); c.arc(30 + i * 40 + (j % 2) * 20, 30 + j * 40, 7, 0, PI * 2); c.fill(); }
-    c.globalAlpha = .18; for (let y = 0; y < h; y += 6) { c.fillStyle = '#000'; c.fillRect(0, y, w, 1); } });
+  });
   const NAP = {
-    A(g) { const t = napTex('#e2524f', '#ffffff'); mesh(grid(12, 12, (u, v) => [(u - .5) * 1.0, .04 + (hash(u * 7, v * 7) - .5) * .05 + Math.max(0, u + v - 1.5) ** 2 * .8, (v - .5) * 1.0]), M('#ffffff', { map: t, r: .9 }), 0, 0, 0, g);
-      mesh(grid(2, 2, (u, v) => [(u - .5) * 1.0, .015, (v - .5) * 1.0]), M('#ffffff', { map: t, r: .9 }), .02, 0, .02, g); return 0; },   // folded square, corner lifting
+    A(g) { const t = napTex('#e2524f', '#ffffff'); mesh(grid(12, 12, (u, v) => [(u - .5) * 1.0, .06 + (hash(u * 7, v * 7) - .5) * .03 + Math.max(0, u + v - 1.5) ** 2 * .8, (v - .5) * 1.0]), M('#ffffff', { map: t, r: .9 }), 0, 0, 0, g);
+      mesh(grid(2, 2, (u, v) => [(u - .5) * 1.0, .015, (v - .5) * 1.0]), M('#ffffff', { map: t, r: .9 }), .02, -.01, .02, g); return 0; },   // folded square, corner lifting
     B(g) { const geo = new THREE.IcosahedronGeometry(.45, 3), p = geo.attributes.position;
       for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + (hash(+x.toFixed(2) * 9, +y.toFixed(2) * 7 + z) - .5) * .6; p.setXYZ(i, x * k * 1.2, y * k * .55, z * k * 1.1); }
       geo.computeVertexNormals(); const m = mesh(geo, M('#3f8fd8', { r: .9, flat: true }), 0, .22, 0, g);
@@ -494,7 +494,10 @@ const MoreOpts2 = function (THREE) {
     inner.position.sub(c); const s = 1.65 * byId[id].r / Math.max(size.x, size.z, size.y * .8); sc.scale.setScalar(s);
     obj.name = 'litter_' + id; return { obj, h: size.y / 2 * s };
   }
-  function build(id) { if (NEW[id]) return buildNew(id); const obj = new THREE.Group(); obj.name = 'litter_' + id; const h = MODELS[id](obj); return { obj, h }; }
+  // LIFT (2026-12-19): flat items (drawing, napkin, envelope, homework...) sat exactly on the floor / Bag Sort mat and z-fought with it.
+  // Every item now rests a hair above the surface it lands on (callers place obj at y = h * scale).
+  const LIFT = 0.05;
+  function build(id) { if (NEW[id]) { const b = buildNew(id); b.h += LIFT; return b; } const obj = new THREE.Group(); obj.name = 'litter_' + id; const h = MODELS[id](obj); return { obj, h: h + LIFT }; }
   // pick a mixed set, at least `per` of each bin where count allows; weights let a room favour some bins
   function pick(count, weights = {}) {
     const slots = {}; ITEMS.forEach(it => (slots[it.grp] = slots[it.grp] || []).push(it));
