@@ -6,7 +6,7 @@
   const ADJ = ['Turbo', 'Dusty', 'Zippy', 'Mighty', 'Speedy', 'Sparkly', 'Super', 'Comet', 'Rocket', 'Fluffy', 'Brave', 'Shiny', 'Jolly', 'Swift'];
   const NOUN = ['Mop', 'Crumb', 'Duster', 'Broom', 'Sponge', 'Bucket', 'Nozzle', 'Dustpan', 'Hoover', 'Sweeper', 'Bubbles', 'Whirl'];
   const css = `
-#lbB{position:fixed;right:74px;bottom:14px;z-index:31;width:52px;height:58px;border:0;padding:0;background:#1d1820;cursor:pointer;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:none;place-items:center}
+#lbB{position:fixed;right:74px;bottom:14px;z-index:61;width:52px;height:58px;border:0;padding:0;background:#1d1820;cursor:pointer;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:none;place-items:center}
 #lbB span{display:grid;place-items:center;width:46px;height:52px;background:#f6efe2;font:600 22px Fredoka,system-ui,sans-serif;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
 #lbB:hover span{background:#ffe0ee}#lbB:focus-visible span{outline:3px solid #5fe6c0}
 #lbP{position:fixed;inset:0;z-index:70;display:none;place-items:center;background:rgba(29,24,32,.55);padding:16px;font-family:Fredoka,system-ui,sans-serif}
