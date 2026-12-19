@@ -1,0 +1,9 @@
+{
+  "regions": ["lhr1"],
+  "functions": { "api/scores.js": { "maxDuration": 30 }, "api/admin.js": { "maxDuration": 30 } },
+  "rewrites": [ { "source": "/admin", "destination": "/admin.html" } ],
+  "headers": [
+    { "source": "/api/admin(.*)", "headers": [{ "key": "Cache-Control", "value": "no-store" }] },
+    { "source": "/(models|sounds|sprites|rooms|rooms3d|lib|js)/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600" }] }
+  ]
+}

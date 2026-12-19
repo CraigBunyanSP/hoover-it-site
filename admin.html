@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hoover It! leaderboard admin</title><meta name="robots" content="noindex">
+<style>
+:root{--ink:#1d1820;--pink:#ff3f97;--mint:#5fe6c0;--cream:#f6efe2;--plum:#3b1f5c}
+body{margin:0;font:16px/1.4 Fredoka,system-ui,sans-serif;background:#262433;color:var(--cream)}
+@font-face{font-family:'Fredoka';font-weight:300 700;src:url(lib/fonts/fredoka-latin.woff2) format('woff2')}
+main{max-width:980px;margin:0 auto;padding:20px}
+h1{margin:0 0 4px}h2{margin:22px 0 8px;font-size:20px}
+.card{background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:14px;padding:14px 16px;margin:10px 0}
+button{font:600 14px Fredoka,system-ui,sans-serif;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:999px;padding:5px 12px;cursor:pointer}
+button.go{background:var(--pink);color:#fff}button.warn{background:#ffd7d7}
+input,select{font:inherit;padding:6px 10px;border:2px solid var(--ink);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #d9cdbb}
+tr.hidden td{opacity:.45;text-decoration:line-through}tr.held td{background:#fff3c4}
+.tag{font-size:12px;border-radius:999px;padding:1px 8px;background:#eee}.tag.h{background:#ffd7d7}.tag.p{background:#fff3c4}
+.words span{display:inline-flex;gap:6px;align-items:center;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:2px 4px 2px 10px;margin:3px}
+.words button{padding:0 7px}
+#login{max-width:420px;margin:80px auto}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.muted{opacity:.7;font-size:14px}
+</style></head><body><main>
+<section id="login" class="card"><h1>Leaderboard admin</h1><p>Enter the admin password.</p>
+ <form class="row" id="lf"><input id="key" type="password" autocomplete="current-password" placeholder="Password" style="flex:1"><button class="go">Open</button></form><p id="lerr" style="color:#c4126a"></p></section>
+<section id="app" hidden>
+ <div class="row" style="justify-content:space-between"><h1>🏆 Hoover It! leaderboard admin</h1><button id="out">Lock</button></div>
+ <p class="muted">Updates every 5 seconds. Hidden names vanish from the game's leaderboard straight away. Rude names are already blocked automatically; this is for anything that slips through.</p>
+ <div class="card"><div class="row" style="justify-content:space-between">
+  <label class="row"><input type="checkbox" id="hold"> <b>Hold new names until I approve them</b></label>
+  <button id="appAll">Approve all waiting</button></div>
+  <p class="muted" style="margin:6px 0 0">When this is on, new names only show on the leaderboard after you press Approve.</p></div>
+ <div class="card"><h2 style="margin-top:0">Extra blocked words</h2>
+  <div class="row"><input id="word" placeholder="Add a word or name to block" maxlength="30"><button class="go" id="addW">Block</button></div>
+  <p class="muted">Blocks any name containing it (for example a teacher's name). Existing names with it are hidden.</p><div class="words" id="words"></div></div>
+ <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Scores</h2>
+  <div class="row"><select id="lv"><option value="">All rooms</option></select><input id="q" placeholder="Search names"></div></div>
+  <table><thead><tr><th>When</th><th>Name</th><th>Room</th><th>Score</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+</section></main>
+<script>
+const ROOMS = {c1: 'Classroom 1', c2: 'Classroom 2', c3: 'Classroom 3', c4: 'Classroom 4', hall: 'Dinner hall', playground: 'Playground'};
+const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+let KEY = sessionStorage.getItem('hoover_admin') || '', DATA = null;
+Object.entries(ROOMS).forEach(([k, v]) => $('lv').insertAdjacentHTML('beforeend', `<option value="${k}">${v}</option>`));
+async function call(method, body) {
+  const r = await fetch('/api/admin', {method, headers: {'x-admin-key': KEY, 'content-type': 'application/json'}, body: body ? JSON.stringify(body) : undefined, cache: 'no-store'});
+  if (r.status === 401) { throw new Error('key'); }
+  return r.json();
+}
+async function refresh() {
+  try { DATA = await call('GET'); } catch (e) { if (e.message === 'key') { lock('Wrong password.'); } return; }
+  $('login').hidden = true; $('app').hidden = false; render();
+}
+function render() {
+  if (!DATA) return;
+  $('hold').checked = !!DATA.hold;
+  $('words').innerHTML = DATA.words.length ? DATA.words.map(w => `<span>${esc(w)} <button data-w="${esc(w)}" title="Unblock">✕</button></span>`).join('') : '<span class="muted" style="border:0;background:none">None yet</span>';
+  const lv = $('lv').value, q = $('q').value.trim().toLowerCase();
+  const rows = DATA.entries.filter(e => (!lv || e.level === lv) && (!q || e.name.toLowerCase().includes(q)));
+  $('rows').innerHTML = rows.map(e => `<tr class="${e.hidden ? 'hidden' : e.held ? 'held' : ''}"><td>${new Date(e.t).toLocaleString([], {weekday: 'short', hour: '2-digit', minute: '2-digit'})}</td>
+    <td><b>${esc(e.name)}</b></td><td>${ROOMS[e.level] || e.level}</td><td>${e.score.toLocaleString()}</td>
+    <td>${e.hidden ? '<span class="tag h">hidden</span>' : e.held ? '<span class="tag p">waiting</span>' : '<span class="tag">showing</span>'}</td>
+    <td class="row">${e.held && !e.hidden ? `<button class="go" data-a="approve" data-id="${e.id}">Approve</button>` : ''}
+      ${e.hidden ? `<button data-a="show" data-id="${e.id}">Show</button>` : `<button class="warn" data-a="hide" data-id="${e.id}">Hide</button>`}
+      <button data-a="delete" data-id="${e.id}" title="Remove for good">Delete</button></td></tr>`).join('') || '<tr><td colspan="6" class="muted">No scores yet.</td></tr>';
+}
+function lock(msg) { KEY = ''; sessionStorage.removeItem('hoover_admin'); $('app').hidden = true; $('login').hidden = false; $('lerr').textContent = msg || ''; }
+async function act(body) { await call('POST', body).catch(() => {}); refresh(); }
+$('lf').onsubmit = e => { e.preventDefault(); KEY = $('key').value.trim(); sessionStorage.setItem('hoover_admin', KEY); refresh(); };
+$('out').onclick = () => lock();
+$('hold').onchange = () => act({action: 'hold', on: $('hold').checked});
+$('appAll').onclick = () => act({action: 'approveAll'});
+$('addW').onclick = () => { const w = $('word').value.trim(); if (w) { $('word').value = ''; act({action: 'addWord', word: w}); } };
+$('word').onkeydown = e => { if (e.key === 'Enter') $('addW').click(); };
+$('words').onclick = e => { const w = e.target.dataset.w; if (w) act({action: 'removeWord', word: w}); };
+$('rows').onclick = e => { const b = e.target.closest('button[data-a]'); if (!b) return; if (b.dataset.a === 'delete' && !confirm('Delete this score for good?')) return; act({action: b.dataset.a, id: b.dataset.id}); };
+$('lv').onchange = render; $('q').oninput = render;
+if (KEY) refresh(); setInterval(() => { if (KEY && !$('app').hidden) refresh(); }, 5000);
+</script></body></html>
