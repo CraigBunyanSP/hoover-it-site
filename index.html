@@ -161,8 +161,8 @@ body{margin:0;background:radial-gradient(circle at 50% 40%,#34314a,var(--bg) 70%
 <div id="tray" class="closed">
   <button data-k="level" data-v="c1" data-label="Class 1" aria-pressed="true">Class 1</button>
   <button data-k="level" data-v="c2" data-label="Class 2" aria-pressed="false">Class 2</button>
-  <button data-k="level" data-v="c3" data-label="Class 3" aria-pressed="false">Class 3</button>
-  <button data-k="level" data-v="c4" data-label="Class 4" aria-pressed="false">Class 4</button>
+  <button data-k="level" data-v="c4" data-label="Class 3" aria-pressed="false">Class 3</button>
+  <button data-k="level" data-v="c3" data-label="Class 4" aria-pressed="false">Class 4</button>
   <button data-k="level" data-v="hall" data-label="Dinner hall" aria-pressed="false">Dinner hall</button>
   <button data-k="level" data-v="playground" data-label="Playground" aria-pressed="false">Playground</button>
   <button data-k="look" data-v="lowsun" aria-pressed="true" hidden>Low sun</button>
@@ -267,16 +267,16 @@ const LIT = HooverItems(THREE);   // the same 3D litter as Bag Sort
 const LITTER = {c1: [24, {P: 2, X: 1.5}], c2: [28, {P: 2, X: 1.5}], c3: [28, {P: 2, X: 1.5}], c4: [28, {P: 2, X: 1.5}], hall: [36, {F: 3, L: 2, T: 1.5}], playground: [40, {X: 2, L: 1.5, T: 1.5}]};
 const ITEM_SCALE = 0.17;
 // levels: baked look (unlit) + plain model for edges, collision and spawn
-const ORDER = ['c1', 'c2', 'c3', 'c4', 'hall', 'playground'];   // unlock order (Craig)
+const ORDER = ['c1', 'c2', 'c4', 'c3', 'hall', 'playground'];   // unlock order (Craig 2026-12-19: room id c4 is Classroom 3, c3 is Classroom 4)
 const LEVELS = {
   c1: {name: 'Classroom 1', baked: () => 'models/level_c1_baked.gltf.json', plain: 'models/level_c1.gltf.json',
     room: {x0: -2.7, x1: 2.7, z0: -4.8, z1: 4.8}, socket: [-1.4, 0.25, -4.72], start: [-1.343, -2.986], grim: [1.262, 1.762], cord: 10.5, grimble: false},
   c2: {name: 'Classroom 2', baked: () => 'models/level_c2_baked.gltf.json', plain: 'models/level_c2.gltf.json',
     room: {x0: -3.0, x1: 3.0, z0: -5.0, z1: 5.0}, socket: [1.7, 0.25, -4.92], start: [-0.42, -2.388], grim: [2.183, 3.406], cord: 11.1, grimble: false},
-  c3: {name: 'Classroom 3', baked: () => 'models/level_c3_baked.gltf.json', plain: 'models/level_c3.gltf.json',
-    room: {x0: -3.05, x1: 3.05, z0: -4.25, z1: 4.25}, socket: [-2.6, 0.25, -4.17], start: [-0.645, -2.611], grim: [-1.105, -2.633], cord: 9.9, grimble: false},
-  c4: {name: 'Classroom 4', baked: () => 'models/level_c4_baked.gltf.json', plain: 'models/level_c4.gltf.json',
-    room: {x0: -3.15, x1: 3.15, z0: -3.75, z1: 3.75}, socket: [-2.7, 0.25, -3.67], start: [1.497, -1.158], grim: [1.694, -1.644], cord: 9.3, grimble: false, soon: true},
+  c3: {name: 'Classroom 4', baked: () => 'models/level_c3_baked.gltf.json', plain: 'models/level_c3.gltf.json',
+    room: {x0: -3.05, x1: 3.05, z0: -4.25, z1: 4.25}, socket: [-2.6, 0.25, -4.17], start: [0.15, -1.0], grim: [0.15, -1.0], cord: 9.9, grimble: false},
+  c4: {name: 'Classroom 3', baked: () => 'models/level_c4_baked.gltf.json', plain: 'models/level_c4.gltf.json',
+    room: {x0: -3.15, x1: 3.15, z0: -3.75, z1: 3.75}, socket: [-2.7, 0.25, -3.67], start: [1.497, -1.158], grim: [1.694, -1.644], cord: 9.3, grimble: false},
   hall: {name: 'the dinner hall', baked: () => 'models/level_hall_baked.gltf.json', plain: 'models/level_hall.gltf.json',
     room: {x0: -4.95, x1: 4.95, z0: -3.75, z1: 3.75}, socket: [-0.3, 0.25, -3.67], start: [-0.829, -2.235], grim: [-0.791, -1.956], cord: 11.8, grimble: true, litterbug: {every: [3.5, 5.5], max: 18}},
   playground: {name: 'the playground', baked: look => `models/playground_baked_${look}.gltf.json`, plain: 'models/playground.gltf.json',

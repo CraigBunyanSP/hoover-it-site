@@ -129,13 +129,13 @@ $('pickBack').onclick = () => show('title');
 $('pickGo').onclick = () => openMap();
 
 // ---------------- school map (honeycomb, locked rooms as pencil sketches)
-const RR = 100, RW = R3 * RR, PLACE = {c1: [1, 0], c2: [2, 0], c3: [2, 1], c4: [3, 1], hall: [3, 2], playground: [2, 3]};
+const RR = 100, RW = R3 * RR, PLACE = {c1: [1, 0], c2: [2, 0], c4: [2, 1], c3: [3, 1], hall: [3, 2], playground: [2, 3]};
 const hpos = (c, r) => ({x: RW / 2 + c * RW + ((r % 2) === 1 ? RW / 2 : 0), y: RR + r * 1.5 * RR});
 const BLURB = {
   c1: "Home time, and Primary 1 have left a right mess. No Miss Grimble in here, so learn the ropes: hoover the litter and mind your cord round the desk blocks.",
   c2: 'More desk blocks, more chairs, more litter. Plan a route so your cord doesn\'t wrap round every table leg.',
-  c3: 'The blackboard room on the hall side, between the two big cupboards. Tighter gaps between the tables.',
-  c4: 'The last classroom, across the hall. Desk blocks, trays and a lot of pencil shavings.',
+  c3: 'The oldest kids\' room, the last classroom before the dinner hall. Tighter gaps between the tables.',
+  c4: 'The blackboard room on the hall side, between the two big cupboards. Desk blocks, trays and a lot of pencil shavings.',
   hall: 'Lunch is over and the floor is covered in food. Three long folding tables to get round, and Miss Grimble is on patrol.',
   playground: 'The final level, and no hoovers out here: Mrs T or Mr T clears the whole yard with a litter picker, from the nursery to the teachers\' car park, with Miss Grimble on the prowl.',
 };
