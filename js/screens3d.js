@@ -74,7 +74,7 @@ const HVS = [
   {id: 'tornado', n: 'Tornado', tag: 'Biggest suction', blurb: 'Bagless cylinder with a see-through bin that swirls as you go. Pulls litter in from a good way off.', stats: {Speed: 3, Reach: 3, Turning: 4}},
   {id: 'bumble', n: 'Bumble', tag: 'Fastest upright', blurb: 'Retro upright with a big balloon bag that puffs up as it fills. Quick in a straight line, wide in the turns.', stats: {Speed: 4, Reach: 4, Turning: 2}},
   {id: 'buffy', n: 'Buffy', tag: 'Widest sweep', blurb: 'Heavy floor polisher with a visor and glowing eyes. Slow, but its wide pad sweeps up everything around it.', stats: {Speed: 1, Reach: 5, Turning: 2}},
-  {id: 'sooky', n: 'Sooky', tag: 'Fastest, no cord', blurb: 'Cordless robot vac with LED eyes. The fastest hoover in the school, but its battery runs down quickly: zip back to the charging pad to fill it up.', stats: {Speed: 5, Reach: 2, Turning: 5}},
+  {id: 'sooky', n: 'Sooky', tag: 'No cord', blurb: 'Cordless robot vac with LED eyes. Goes anywhere with no cord to snag, but its battery runs down quickly: zip back to the charging pad to fill it up.', stats: {Speed: 2, Reach: 2, Turning: 5}},
   {id: 'picker', n: 'Mrs T', tag: 'Playground only', blurb: 'A teacher on yard duty with a litter picker. No cord and no battery, and a long reach, but she grabs one bit at a time. She works the playground only, where hoovers can\'t go.', stats: {Speed: 3, Reach: 5, Turning: 5}, lock: () => !T.pickerOpen},
   {id: 'pickerm', n: 'Mr T', tag: 'Playground only', blurb: 'A teacher on yard duty with a litter picker. No cord and no battery, and a long reach, but he grabs one bit at a time. He works the playground only, where hoovers can\'t go.', stats: {Speed: 3, Reach: 5, Turning: 5}, lock: () => !T.pickerOpen},
 ];
