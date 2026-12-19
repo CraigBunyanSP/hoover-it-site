@@ -77,9 +77,9 @@ const HVS = [
   {id: 'sooky', n: 'Sooky', tag: 'No cord', blurb: 'Cordless robot vac with LED eyes. Goes anywhere with no cord to snag, but its battery runs down quickly: zip back to the charging pad to fill it up.', stats: {Speed: 2, Reach: 2, Turning: 5}},
   {id: 'picker', n: 'Mrs T', tag: 'Playground only', blurb: 'A teacher on yard duty with a litter picker. No cord and no battery, and a long reach, but she grabs one bit at a time. She works the playground only, where hoovers can\'t go.', stats: {Speed: 3, Reach: 5, Turning: 5}, lock: () => !T.pickerOpen},
   {id: 'pickerm', n: 'Mr T', tag: 'Playground only', blurb: 'A teacher on yard duty with a litter picker. No cord and no battery, and a long reach, but he grabs one bit at a time. He works the playground only, where hoovers can\'t go.', stats: {Speed: 3, Reach: 5, Turning: 5}, lock: () => !T.pickerOpen},
-  {id: 'hoverjet', n: 'Hover Jet', tag: 'Top unlockable', blurb: 'Floats on a cushion of air with no cord and a long battery, and has the strongest suction in the school.', stats: {Speed: 4, Reach: 5, Turning: 4}, need: 12},
-  {id: 'steam', n: 'Steam cleaner', tag: 'Name to come', blurb: 'A little steam cleaner with a see-through water tank. It puffs steam as it goes, and its hose wand reaches round chair legs.', stats: {Speed: 3, Reach: 4, Turning: 3}, need: 5},
-  {id: 'barrel', n: 'Barrel', tag: 'Seasonal skins', blurb: 'A round, smiley barrel with a long hose. It dresses up for the time of year as a Christmas tree, a pumpkin or an Easter egg.', stats: {Speed: 2, Reach: 5, Turning: 4}, need: 8},
+  {id: 'hoverjet', n: 'Jetson', tag: 'Top unlockable · hover jet', blurb: 'Floats on a cushion of air with no cord and a long battery, and has the strongest suction in the school.', stats: {Speed: 4, Reach: 5, Turning: 4}, need: 12},
+  {id: 'steam', n: 'Steamy', tag: 'First unlockable · steam cleaner', blurb: 'A little steam cleaner with a see-through water tank. She puffs steam as she goes, and her hose wand reaches round chair legs.', stats: {Speed: 3, Reach: 4, Turning: 3}, need: 4},
+  {id: 'barrel', n: 'Henry', tag: 'Seasonal skins · barrel', blurb: 'A round, smiley barrel with a long hose. It dresses up for the time of year as a Christmas tree, a pumpkin or an Easter egg.', stats: {Speed: 2, Reach: 5, Turning: 4}, need: 8},
 ];
 const SPRITE = id => id === 'bumble' ? 'sprites/bumble_down_right_full.png' : `sprites/${id}_down_right.png`;
 const portrait = id => { const p = T.portraits(); return p && p[id] || ((HVS.find(h => h.id === id) || {}).need ? '' : SPRITE(id)); };

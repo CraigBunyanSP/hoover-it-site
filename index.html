@@ -174,9 +174,9 @@ body{margin:0;background:radial-gradient(circle at 50% 40%,#34314a,var(--bg) 70%
   <button data-k="hoover" data-v="sooky" aria-pressed="false">Sooky</button>
   <button data-k="hoover" data-v="picker" aria-pressed="false">Mrs T</button>
   <button data-k="hoover" data-v="pickerm" aria-pressed="false">Mr T</button>
-  <button data-k="hoover" data-v="steam" data-label="Steam cleaner" aria-pressed="false">Steam cleaner</button>
-  <button data-k="hoover" data-v="barrel" data-label="Barrel" aria-pressed="false">Barrel</button>
-  <button data-k="hoover" data-v="hoverjet" data-label="Hover Jet" aria-pressed="false">Hover Jet</button>
+  <button data-k="hoover" data-v="steam" data-label="Steamy" aria-pressed="false">Steamy</button>
+  <button data-k="hoover" data-v="barrel" data-label="Henry" aria-pressed="false">Henry</button>
+  <button data-k="hoover" data-v="hoverjet" data-label="Jetson" aria-pressed="false">Jetson</button>
   <button data-k="grimble" data-v="on" aria-pressed="false" title="On by default in the dinner hall and playground">Miss Grimble</button>
   <button data-k="gfx" data-v="A" aria-pressed="true" title="What Miss Grimble does when she catches you">Grimble: A Unplug</button>
   <button data-k="gfx" data-v="B" aria-pressed="false" title="She tips 3 hoovered items back out of your bag">B Tip the bag</button>
@@ -299,14 +299,14 @@ const HOOVERS = {
   pickerm: {file: null, name: 'Mr T', look: 'teacherM', speed: 3.2, acc: 20, r: 0.2, reach: 0.62, turn: 14, cordless: true, onFoot: true, grab: 0.3},
   sooky:   {file: null, build: 'sooky', powers: [{battery: 1.5, say: 'Power-up! Big battery: lasts longer'}, {reach: 1.4, say: 'Power-up! Twin brushes: wider suction'}], name: 'Sooky', speed: 2.3, acc: 26, r: 0.203, reach: 0.302, turn: 16, cordless: true, battery: 13, charge: 2.5},   // Craig 2026-12-19: no cord (speed halved from 4.6 at 18:25), ~13 s of driving per charge, pad refills in 2.5 s
   // unlockables (Craig 2026-12-19), built in code by js/unlock3d.js; locked until enough stars in total (UNLOCK_NEED)
-  steam:    {file: null, build: 'steam', name: 'Steam cleaner', speed: 2.8, acc: 14, r: 0.2, reach: 0.42, turn: 9,
+  steam:    {file: null, build: 'steam', name: 'Steamy', speed: 2.8, acc: 14, r: 0.2, reach: 0.42, turn: 9,
     powers: [{speed: 1.2, acc: 1.25, say: 'Power-up! Pressure tank: faster'}, {reach: 1.4, say: 'Power-up! Wide steam wand: wider suction'}]},
-  barrel:   {file: null, build: 'barrel', name: 'Barrel', speed: 2.6, acc: 12, r: 0.22, reach: 0.46, turn: 9,
+  barrel:   {file: null, build: 'barrel', name: 'Henry', speed: 2.6, acc: 12, r: 0.22, reach: 0.46, turn: 9,
     powers: [{reach: 1.35, say: 'Power-up! Long hose: wider suction'}, {speed: 1.2, acc: 1.25, say: 'Power-up! Rocket wheels: faster'}]},
-  hoverjet: {file: null, build: 'hoverjet', name: 'Hover Jet', speed: 3.6, acc: 18, r: 0.21, reach: 0.5, turn: 12, cordless: true, battery: 30, charge: 2.5,   // top unlockable: no cord, long battery, strong suction
+  hoverjet: {file: null, build: 'hoverjet', name: 'Jetson', speed: 3.6, acc: 18, r: 0.21, reach: 0.5, turn: 12, cordless: true, battery: 30, charge: 2.5,   // top unlockable: no cord, long battery, strong suction
     powers: [{speed: 1.2, acc: 1.25, say: 'Power-up! Twin boosters: faster'}, {reach: 1.4, say: 'Power-up! Vortex intake: wider suction'}]},
 };
-const UNLOCK_NEED = {steam: 5, barrel: 8, hoverjet: 12};   // total stars across the areas; Hover Jet is the last to unlock (Craig)
+const UNLOCK_NEED = {steam: 4, barrel: 8, hoverjet: 12};   // total stars across the areas (Craig 20:19): Steamy first at 4, Henry 8, Jetson last
 let ROOM = {x0: -5, x1: 5, z0: -4.5, z1: 4.5};           // three.js: x right, z towards camera
 const SOCKET = new THREE.Vector3(-2.75, 0.25, -4.42);      // on the back wall between the door and the first window
 let CORD_LEN = 11; const HV_SCALE = 0.675;   // Craig: hoovers 25% smaller, then a further 10% with the furniture (2026-12-13)
