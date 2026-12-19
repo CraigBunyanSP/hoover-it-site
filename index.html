@@ -147,10 +147,10 @@ body{margin:0;background:radial-gradient(circle at 50% 40%,#34314a,var(--bg) 70%
   <button data-k="hoover" data-v="sooky" aria-pressed="false">Sooky</button>
   <button data-k="hoover" data-v="picker" aria-pressed="false">Mrs T</button>
   <button data-k="hoover" data-v="pickerm" aria-pressed="false">Mr T</button>
-  <button data-k="blook" data-v="A" aria-pressed="true" title="Blue base, orange bag">Bumble look: A Classic</button>
-  <button data-k="blook" data-v="B" aria-pressed="false" title="Caramel and cream, like the old upright">B Seventies</button>
-  <button data-k="blook" data-v="C" aria-pressed="false" title="Teal, dust window on the motor">C Teal window</button>
-  <button data-k="blook" data-v="D" aria-pressed="false" title="Red pointed nose, tail fins">D Rocket</button>
+  <button data-k="flook" data-v="A" aria-pressed="true" title="Yellow, black visor, cyan eyes">Buffy look: A Classic</button>
+  <button data-k="flook" data-v="B" aria-pressed="false" title="Mint and chrome">B Diner</button>
+  <button data-k="flook" data-v="C" aria-pressed="false" title="Pink and lilac, bubble dome">C Bubblegum</button>
+  <button data-k="flook" data-v="D" aria-pressed="false" title="Orange and charcoal, beacon">D Hazard</button>
   <button data-k="grimble" data-v="on" aria-pressed="false" title="On by default in the dinner hall and playground">Miss Grimble</button>
   <button data-k="gfx" data-v="A" aria-pressed="true" title="What Miss Grimble does when she catches you">Grimble: A Unplug</button>
   <button data-k="gfx" data-v="B" aria-pressed="false" title="She tips 3 hoovered items back out of your bag">B Tip the bag</button>
@@ -184,6 +184,7 @@ body{margin:0;background:radial-gradient(circle at 50% 40%,#34314a,var(--bg) 70%
 <script src="js/picker3d_build.js"></script>
 <script src="js/tornado3d.js"></script>
 <script src="js/bumble3d.js"></script>
+<script src="js/buffy3d.js"></script>
 <script>
 {
 // ---------------- settings (same choices as the 2D hex camera test)
@@ -264,7 +265,8 @@ const HOOVERS = {
     powers: [{speed: 1.2, acc: 1.25, say: 'Power-up! Sporty wheels: faster'}, {reach: 1.45, say: 'Power-up! Big floor head: wider suction'}]},   // Craig 2026-12-19: one per star
   bumble:  {file: null, build: 'bumble', name: 'Bumble', speed: 3.4, acc: 13, r: 0.216, reach: 0.396, turn: 7,     // bag swells as it fills; built in code: js/bumble3d.js
     powers: [{reach: 1.35, say: 'Power-up! Beater bar: wider suction'}, {speed: 1.2, acc: 1.25, say: 'Power-up! Turbo motor: faster'}]},
-  buffy:   {file: 'buffy_c', name: 'Buffy', speed: 2.4, acc: 10, r: 0.203, reach: 0.504, turn: 6},         // slow but sweeps wide
+  buffy:   {file: null, build: 'buffy', name: 'Buffy', speed: 2.4, acc: 10, r: 0.203, reach: 0.504, turn: 6,         // slow but sweeps wide; built in code: js/buffy3d.js
+    powers: [{speed: 1.25, acc: 1.3, say: 'Power-up! Glide thrusters: faster'}, {reach: 1.35, say: 'Power-up! Giant pad: wider polish'}]},
   picker:  {file: null, name: 'Mrs T', look: 'teacherF', speed: 3.2, acc: 20, r: 0.2, reach: 0.62, turn: 14, cordless: true, onFoot: true, grab: 0.3},   // Craig 2026-12-19: a person with a litter picker, unlocked for the playground; one bit per grab
   pickerm: {file: null, name: 'Mr T', look: 'teacherM', speed: 3.2, acc: 20, r: 0.2, reach: 0.62, turn: 14, cordless: true, onFoot: true, grab: 0.3},
   sooky:   {file: 'sooky_c', name: 'Sooky', speed: 4.6, acc: 26, r: 0.203, reach: 0.302, turn: 16, cordless: true, battery: 13, charge: 2.5},   // Craig 2026-12-19: fastest, no cord, ~13 s of driving per charge, pad refills in 2.5 s
@@ -357,11 +359,17 @@ function setPower(n) { power = n; const u = hv && hv.userData.model && hv.userDa
 function chime() { if (!AC) return; const t = AC.currentTime; [660, 880, 1320].forEach((f, i) => { const o = AC.createOscillator(), g = AC.createGain(), a = t + i * 0.08; o.type = 'triangle'; o.frequency.value = f;
   g.gain.setValueAtTime(0.0001, a); g.gain.exponentialRampToValueAtTime(0.14, a + 0.02); g.gain.exponentialRampToValueAtTime(0.001, a + 0.3); o.connect(g).connect(AG); o.start(a); o.stop(a + 0.32); }); }
 function powerUp(n) { const P = HV.powers || []; if (n > P.length || n <= power) return; setPower(n); powT = 0.5; popText(P[n - 1].say); chime(); }
-const BLOOK_KEY = 'hoover3d_bumble_look'; let bLook = 'A'; try { bLook = localStorage.getItem(BLOOK_KEY) || 'A'; } catch (e) {}
+const BLOOK_KEY = 'hoover3d_bumble_look'; let bLook = 'A';   // Craig 2026-12-19: Bumble look A Classic picked (to refine later)
 for (const o of document.querySelectorAll('#tray button[data-k="blook"]')) o.setAttribute('aria-pressed', o.dataset.v === bLook);
 function bumbleModel() { const m = new THREE.Group(), t = window.BumbleBuild(THREE, bLook); t.scale.setScalar(0.85 * HV_SCALE); m.add(t); m.userData = t.userData;
   addEdges(t); t.traverse(o => { if (o.isMesh && o.name !== 'edge') o.castShadow = !/^face_(beam|flame|window|swirl)/.test(o.name); }); return m; }
-function codeModel(id) { return id === 'bumble' ? bumbleModel() : tornadoModel(); }
+const FLOOK_KEY = 'hoover3d_buffy_look'; let fLook = 'A'; try { fLook = localStorage.getItem(FLOOK_KEY) || 'A'; } catch (e) {}
+for (const o of document.querySelectorAll('#tray button[data-k="flook"]')) o.setAttribute('aria-pressed', o.dataset.v === fLook);
+function buffyModel() { const m = new THREE.Group(), t = window.BuffyBuild(THREE, fLook); t.scale.setScalar(0.85 * HV_SCALE); m.add(t); m.userData = t.userData;
+  addEdges(t); t.traverse(o => { if (o.isMesh && o.name !== 'edge') o.castShadow = !/^face_(glide|flame|bubble)/.test(o.name); }); return m; }
+function setFLook(k) { fLook = k; try { localStorage.setItem(FLOOK_KEY, k); } catch (e) {} if (!models.buffy) return;
+  models.buffy = buffyModel(); PORTRAITS = null; if (S.hoover === 'buffy' && hv) { setHoover('buffy'); setPower(power); } }
+function codeModel(id) { return id === 'bumble' ? bumbleModel() : id === 'buffy' ? buffyModel() : tornadoModel(); }
 function setBLook(k) { bLook = k; try { localStorage.setItem(BLOOK_KEY, k); } catch (e) {} if (!models.bumble) return;
   models.bumble = bumbleModel(); PORTRAITS = null; if (S.hoover === 'bumble' && hv) { setHoover('bumble'); setPower(power); } }
 function setTLook(k) { tLook = k; try { localStorage.setItem(TLOOK_KEY, k); } catch (e) {} if (!models.tornado) return;
@@ -574,7 +582,7 @@ $('tray').addEventListener('click', e => {
   else S[b.dataset.k] = b.dataset.v;
   for (const o of $('tray').querySelectorAll(`button[data-k="${b.dataset.k}"]`)) o.setAttribute('aria-pressed', b.dataset.k === 'grimble' ? S.grimble === 'on' : o === b);
   if (b.dataset.k === 'tlook') setTLook(b.dataset.v);
-  if (b.dataset.k === 'blook') setBLook(b.dataset.v);
+  if (b.dataset.k === 'flook') setFLook(b.dataset.v);
   if (b.dataset.k === 'frame') layout();
   if (b.dataset.k === 'pg' && hv && S.level === 'playground' && !bsOn) restart();
   if (b.dataset.k === 'hoover' && hv) { setHoover(S.hoover); restart(); }
