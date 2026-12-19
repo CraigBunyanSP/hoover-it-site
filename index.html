@@ -182,6 +182,7 @@ body{margin:0;background:radial-gradient(circle at 50% 40%,#34314a,var(--bg) 70%
 <script src="js/bumble3d.js"></script>
 <script src="js/buffy3d.js"></script>
 <script src="js/sooky3d.js"></script>
+<script src="js/unlock3d.js"></script>
 <script>
 {
 // ---------------- settings (same choices as the 2D hex camera test)
@@ -518,6 +519,7 @@ async function startLevel(k) {
   view.focus(); return true; }
 // hoover portraits for the picker: each 3D hoover rendered once, small
 let PORTRAITS = null;
+const UNLOOK = {hoverjet: 'A', steam: 'D', barrel: 'A'};   // unlockable looks shown on the picker (picks pending)
 function portraits() { if (PORTRAITS || !hv || !models.tornado) return PORTRAITS;
   try { const N = 256, rd = new THREE.WebGLRenderer({alpha: true, antialias: true, preserveDrawingBuffer: true}); rd.setSize(N, N); rd.setClearColor(0, 0);
     rd.outputEncoding = renderer.outputEncoding; rd.toneMapping = renderer.toneMapping;
@@ -525,6 +527,10 @@ function portraits() { if (PORTRAITS || !hv || !models.tornado) return PORTRAITS
     sc.add(new THREE.HemisphereLight(0xfff4e8, 0x5b4c63, 1.1)); const d = new THREE.DirectionalLight(0xffffff, 1.0); d.position.set(2, 4, 3); sc.add(d);
     PORTRAITS = {};
     for (const id of IDS) { const m = models[id].clone(); m.position.set(0, 0, 0); m.rotation.set(0, -0.6, 0); if (!HOOVERS[id].onFoot) m.scale.multiplyScalar(1 / HV_SCALE); sc.add(m);
+      const b = new THREE.Box3().setFromObject(m), ctr = b.getCenter(new THREE.Vector3()), sz = b.getSize(new THREE.Vector3()).length();
+      c.position.set(ctr.x + sz * 0.9, ctr.y + sz * 0.85, ctr.z + sz * 1.45); c.lookAt(ctr); rd.render(sc, c); PORTRAITS[id] = rd.domElement.toDataURL('image/png'); sc.remove(m); }
+    for (const [id, B, lk] of [['hoverjet', 'HoverJetBuild', UNLOOK.hoverjet], ['steam', 'SteamBuild', UNLOOK.steam], ['barrel', 'BarrelBuild', UNLOOK.barrel]]) { if (!window[B]) continue;   // unlockables: portraits only for now
+      const m = new THREE.Group(), p = window[B](THREE, lk); m.add(p); addEdges(p); m.rotation.set(0, -0.6, 0); sc.add(m);
       const b = new THREE.Box3().setFromObject(m), ctr = b.getCenter(new THREE.Vector3()), sz = b.getSize(new THREE.Vector3()).length();
       c.position.set(ctr.x + sz * 0.9, ctr.y + sz * 0.85, ctr.z + sz * 1.45); c.lookAt(ctr); rd.render(sc, c); PORTRAITS[id] = rd.domElement.toDataURL('image/png'); sc.remove(m); }
     rd.dispose(); if (rd.forceContextLoss) rd.forceContextLoss();

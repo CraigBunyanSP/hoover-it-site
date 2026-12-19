@@ -77,28 +77,49 @@ const HVS = [
   {id: 'sooky', n: 'Sooky', tag: 'No cord', blurb: 'Cordless robot vac with LED eyes. Goes anywhere with no cord to snag, but its battery runs down quickly: zip back to the charging pad to fill it up.', stats: {Speed: 2, Reach: 2, Turning: 5}},
   {id: 'picker', n: 'Mrs T', tag: 'Playground only', blurb: 'A teacher on yard duty with a litter picker. No cord and no battery, and a long reach, but she grabs one bit at a time. She works the playground only, where hoovers can\'t go.', stats: {Speed: 3, Reach: 5, Turning: 5}, lock: () => !T.pickerOpen},
   {id: 'pickerm', n: 'Mr T', tag: 'Playground only', blurb: 'A teacher on yard duty with a litter picker. No cord and no battery, and a long reach, but he grabs one bit at a time. He works the playground only, where hoovers can\'t go.', stats: {Speed: 3, Reach: 5, Turning: 5}, lock: () => !T.pickerOpen},
+  {id: 'hoverjet', n: 'Hover Jet', tag: 'Top unlockable', blurb: 'Floats on a cushion of air with no cord and a long battery, and has the strongest suction in the school.', stats: {Speed: 4, Reach: 5, Turning: 4}, need: 12},
+  {id: 'steam', n: 'Steam cleaner', tag: 'Name to come', blurb: 'A little steam cleaner with a see-through water tank. It puffs steam as it goes, and its hose wand reaches round chair legs.', stats: {Speed: 3, Reach: 4, Turning: 3}, need: 5},
+  {id: 'barrel', n: 'Barrel', tag: 'Seasonal skins', blurb: 'A round, smiley barrel with a long hose. It dresses up for the time of year as a Christmas tree, a pumpkin or an Easter egg.', stats: {Speed: 2, Reach: 5, Turning: 4}, need: 8},
 ];
 const SPRITE = id => id === 'bumble' ? 'sprites/bumble_down_right_full.png' : `sprites/${id}_down_right.png`;
-const portrait = id => { const p = T.portraits(); return p && p[id] || SPRITE(id); };
+const portrait = id => { const p = T.portraits(); return p && p[id] || ((HVS.find(h => h.id === id) || {}).need ? '' : SPRITE(id)); };
 let sel = Math.max(0, HVS.findIndex(h => h.id === T.hoover));
 const chosen = id => { const p = T.picks; return p ? id === p.indoor || id === p.teacher : id === T.hoover; };
+const starTotal = () => T.levels.reduce((a, l) => a + (l.stars || 0), 0);
+// honeycomb of hover cards, tiled like the school map; unlockables stay pencil sketches until earned
+const COMB = {
+  wide: {cols: 5, rows: 2, at: {tornado: [0, 0], bumble: [1, 0], buffy: [2, 0], sooky: [3, 0], picker: [4, 0], steam: [0, 1], barrel: [1, 1], hoverjet: [2, 1], pickerm: [3, 1]}, fill: [[4, 1]]},
+  nar: {cols: 3, rows: 3, at: {tornado: [0, 0], bumble: [1, 0], buffy: [2, 0], sooky: [0, 1], picker: [1, 1], pickerm: [2, 1], steam: [0, 2], barrel: [1, 2], hoverjet: [2, 2]}, fill: []},
+};
 function buildCards() {
-  const nar = innerWidth < 640, n5 = HVS.length > 4, W = nar ? 600 : 1000, r = nar || !n5 ? 112 : 88, Wr = R3 * r, cy = nar ? 120 : 150, h = HVS[sel], COL = ['#ff7eb6', '#8fc9f0', '#f2d65c', '#b8e0c8'];
-  const VH = nar ? (n5 ? 860 : 700) : 500;
-  let s = `<svg viewBox="0 0 ${W} ${VH}" class="pickSvg" role="group" aria-label="Hoovers"><defs><filter id="pkds" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="0" flood-color="#3b1f5c" flood-opacity=".18"/></filter></defs>`;
-  HVS.forEach((v, i) => { const on = i === sel, NP = [[-0.5, 0], [0.5, 0], [0, 1], [1, 1], [-0.5, 2], [0.5, 2]], lk = v.lock && v.lock();
-    const x = nar ? W / 2 + (NP[i][0] - 0.25) * (Wr + 6) : W / 2 + (i - (HVS.length - 1) / 2) * (Wr + 8), y = (nar ? cy + NP[i][1] * r * 1.55 : cy + (i % 2 ? r * 0.5 : 0)) - (on ? 10 : 0), w = r * 1.35;
-    s += `<g class="card${on ? ' on' : ''}" data-i="${i}" tabindex="0" role="button" aria-pressed="${on}" aria-label="${v.n}" filter="url(#pkds)"><polygon class="bg" points="${hp(x, y, r - 3)}" fill="${on ? (COL[i] || ['#c8e6a0', '#ffc9a8'][i - 4]) : lk ? '#e8e2dc' : '#fff'}" stroke="#3b1f5c" stroke-width="4"/>`
-      + `<image href="${portrait(v.id)}" x="${x - w / 2}" y="${y - w / 2 - r * 0.12}" width="${w}" height="${w}" ${on ? 'class="pkbob"' : ''}${lk ? ' opacity=".45"' : ''}/>` + (lk ? `<text x="${x}" y="${y + r * 0.1}" text-anchor="middle" font-size="${r * 0.42}">🔒</text>` : '')
-      + `<text x="${x}" y="${y + r * 0.7}" text-anchor="middle" font-size="${r * 0.18}" font-weight="600" fill="#3b1f5c">${v.n}</text></g>`;
-    if (on) s += `<polygon points="${hp(x, y, r + 6)}" fill="none" stroke="#ff3f97" stroke-width="6" pointer-events="none"/>`;
-    else if (chosen(v.id)) s += `<polygon points="${hp(x, y, r + 5)}" fill="none" stroke="#ff3f97" stroke-width="3" stroke-dasharray="8 6" pointer-events="none"/>`; });
-  const py = nar ? cy + r * (n5 ? 3.3 : 2.75) : cy + r * 1.72, pw = nar ? 580 : 680, px = W / 2 - pw / 2;
-  const words = h.blurb.split(' '), lines = ['']; for (const wd of words) { if ((lines[lines.length - 1] + ' ' + wd).length > (nar ? 66 : 80)) lines.push(wd); else lines[lines.length - 1] += (lines[lines.length - 1] ? ' ' : '') + wd; }
-  s += `<rect x="${px}" y="${py}" width="${pw}" height="150" rx="18" fill="#fff" stroke="#3b1f5c" stroke-width="3"/><text x="${px + 22}" y="${py + 36}" font-size="26" font-weight="600" fill="#ff3f97">${h.n} <tspan font-size="16" fill="#3b1f5c" font-weight="500">${h.tag}</tspan></text>`;
-  lines.slice(0, 2).forEach((l, j) => { s += `<text x="${px + 22}" y="${py + 62 + j * 19}" font-size="14.5" fill="#3b1f5c">${l}</text>`; });
-  Object.entries(h.stats).forEach(([k, v], j) => { const yy = py + 108 + j * 0, xx = px + 22 + j * 200;
-    s += `<text x="${xx}" y="${yy + 5}" font-size="14" fill="#3b1f5c">${k}</text>`; for (let q = 0; q < 5; q++) s += `<polygon points="${hp(xx + 78 + q * 15, yy, 7)}" fill="${q < v ? '#ff3f97' : '#fff'}" stroke="#3b1f5c" stroke-width="1.5"/>`; });
+  const nar = innerWidth < 640, L = nar ? COMB.nar : COMB.wide, r = nar ? 92 : 96, Wr = R3 * r, h = HVS[sel], stars = starTotal();
+  const COL = {tornado: '#ff7eb6', bumble: '#8fc9f0', buffy: '#f2d65c', sooky: '#b8e0c8', picker: '#c8e6a0', pickerm: '#ffc9a8'};
+  const gw = Wr * L.cols + Wr / 2, gh = 2 * r + (L.rows - 1) * 1.5 * r, W = Math.max(gw + 20, nar ? 600 : 1000), ox = (W - gw) / 2, oy = 14;
+  const pos = (c, rw) => ({x: ox + Wr / 2 + c * Wr + (rw % 2 ? Wr / 2 : 0), y: oy + r + rw * 1.5 * r});
+  const py = oy + gh + 22, pw = nar ? 580 : 680, VH = py + 164;
+  let s = `<svg viewBox="0 0 ${W} ${VH}" class="pickSvg" role="group" aria-label="Hoovers"><defs><filter id="pkds" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="0" flood-color="#3b1f5c" flood-opacity=".18"/></filter>`
+    + `<filter id="pkpencil"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="linear" slope=".85" intercept=".16"/><feFuncG type="linear" slope=".85" intercept=".14"/><feFuncB type="linear" slope=".85" intercept=".11"/><feFuncA type="linear" slope=".9"/></feComponentTransfer></filter>`
+    + `<pattern id="pkhatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="9" height="9" fill="#f4ead8"/><line x1="0" y1="0" x2="0" y2="9" stroke="#d6c6ae" stroke-width="1.4"/></pattern></defs>`;
+  for (const [c, rw] of L.fill) { const p = pos(c, rw); s += `<polygon points="${hp(p.x, p.y, r - 3)}" fill="#f7ecdd" stroke="#d9c4b0" stroke-width="2" stroke-dasharray="6 6"/><text x="${p.x}" y="${p.y + 6}" text-anchor="middle" font-size="18" fill="#b69c88">?</text><text x="${p.x}" y="${p.y + r * 0.42}" text-anchor="middle" font-size="12.5" fill="#b69c88">more to come</text>`; }
+  HVS.forEach((v, i) => { const on = i === sel, at = L.at[v.id]; if (!at) return; const p = pos(...at), x = p.x, y = p.y, w = r * 1.3;
+    const sketch = !!v.need && stars < v.need, lk = sketch || (v.lock && v.lock()), img = portrait(v.id);
+    s += `<g class="card${on ? ' on' : ''}" data-i="${i}" tabindex="0" role="button" aria-pressed="${on}" aria-label="${v.n}${lk ? ' (locked)' : ''}" filter="url(#pkds)">`
+      + `<polygon class="bg" points="${hp(x, y, r - 3)}" fill="${sketch ? 'url(#pkhatch)' : on ? COL[v.id] || '#fff' : lk ? '#e8e2dc' : '#fff'}" stroke="${sketch ? '#8a7563' : '#3b1f5c'}" stroke-width="4"${sketch ? ' stroke-dasharray="14 5"' : ''}/>`
+      + (img ? `<image href="${img}" x="${x - w / 2}" y="${y - w / 2 - r * 0.14}" width="${w}" height="${w}" ${on && !lk ? 'class="pkbob"' : ''}${sketch ? ' filter="url(#pkpencil)"' : lk ? ' opacity=".45"' : ''}/>` : '')
+      + `<text x="${x}" y="${y + r * 0.6}" text-anchor="middle" font-size="${r * 0.18}" font-weight="600" fill="${sketch ? '#6f5c4c' : '#3b1f5c'}">${v.n}</text>`;
+    if (sketch) s += `<g transform="translate(${x},${y - r * 0.66})"><polygon points="${hp(0, 0, 21)}" fill="#cbb8a6" stroke="#3a2618" stroke-width="3"/><text y="6" text-anchor="middle" font-size="16" fill="#fff">🔒︎</text></g>`
+      + `<text x="${x}" y="${y + r * 0.82}" text-anchor="middle" font-size="${r * 0.15}" fill="#6f5c4c">${Math.min(stars, v.need)}/${v.need} <tspan fill="#e0a400" stroke="#3a2618" stroke-width=".6">★</tspan></text>`;
+    else if (lk) s += `<text x="${x}" y="${y + r * 0.05}" text-anchor="middle" font-size="${r * 0.4}">🔒</text>`;
+    s += '</g>';
+    if (on) s += `<polygon points="${hp(x, y, r + 4)}" fill="none" stroke="#ff3f97" stroke-width="6" pointer-events="none"/>`;
+    else if (chosen(v.id)) s += `<polygon points="${hp(x, y, r + 3)}" fill="none" stroke="#ff3f97" stroke-width="3" stroke-dasharray="8 6" pointer-events="none"/>`; });
+  const px = W / 2 - pw / 2, need = h.need, earned = need && stars >= need;
+  const body = need ? (earned ? `Unlocked with ${need} stars! ${h.n} is still being built and arrives in the game soon.` : `Locked: earn ${need} stars in total to unlock it. You have ${stars}. ` + h.blurb) : h.blurb;
+  const words = body.split(' '), lines = ['']; for (const wd of words) { if ((lines[lines.length - 1] + ' ' + wd).length > (nar ? 66 : 80)) lines.push(wd); else lines[lines.length - 1] += (lines[lines.length - 1] ? ' ' : '') + wd; }
+  s += `<rect x="${px}" y="${py}" width="${pw}" height="150" rx="18" fill="${need && !earned ? '#fbf5ec' : '#fff'}" stroke="#3b1f5c" stroke-width="3"/><text x="${px + 22}" y="${py + 36}" font-size="26" font-weight="600" fill="${need && !earned ? '#8a7563' : '#ff3f97'}">${h.n} <tspan font-size="16" fill="#3b1f5c" font-weight="500">${need && !earned ? '🔒︎ Unlockable · ' : ''}${h.tag}</tspan></text>`;
+  lines.slice(0, 3).forEach((l, j) => { s += `<text x="${px + 22}" y="${py + 62 + j * 19}" font-size="14.5" fill="#3b1f5c">${l}</text>`; });
+  Object.entries(h.stats).forEach(([k, v], j) => { const yy = py + 116, xx = px + 22 + j * 200;
+    s += `<text x="${xx}" y="${yy + 5}" font-size="14" fill="#3b1f5c">${k}</text>`; for (let q = 0; q < 5; q++) s += `<polygon points="${hp(xx + 78 + q * 15, yy, 7)}" fill="${q < v ? (need && !earned ? '#cbb8a6' : '#ff3f97') : '#fff'}" stroke="#3b1f5c" stroke-width="1.5"/>`; });
   $('cards').innerHTML = s + '</svg>';
 }
 $('cards').onclick = e => { const b = e.target.closest('.card'); if (!b) return; sel = +b.dataset.i; T.setHoover(HVS[sel].id); buildCards(); };
