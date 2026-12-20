@@ -228,7 +228,7 @@ setInterval(() => { const ov = document.getElementById('over'), t = bsOn ? 0.6 :
   if (!t && !MUSIC.volume && !MUSIC.paused) MUSIC.pause(); }, 50);
 // Hoover sounds (the picks from the sound thread): motor loop per hoover that winds up with speed and down when
 // unplugged or at the bell, the damage clank when Miss Grimble catches you, the real school bell, a little gulp per item.
-let AC = null, AG = null, sndOn = true; const BUF = {}, SFILES = {tornado: 'tornado_loop.wav', bumble: 'bumble_loop.wav', sooky: 'sooky_loop.wav', clank: 'damage_clank.wav', bell: 'bell_short.mp3', amb_chat: 'amb_chat.mp3', amb_yard: 'amb_yard.mp3', comeon_f: 'comeon_mrsT.mp3', comeon_m: 'comeon_mrT.mp3'};
+let AC = null, AG = null, sndOn = true; const BUF = {}, SFILES = {tornado: 'tornado_loop.wav', bumble: 'bumble_loop.wav', sooky: 'sooky_loop.wav', clank: 'damage_clank.wav', bell: 'bell_short.mp3', amb_chat: 'amb_chat.mp3', amb_yard: 'amb_yard.mp3', comeon_f: 'comeon_mrsT.mp3', comeon_m: 'comeon_mrT.mp3', notfair_f: 'notfair_mrsT.mp3', notfair_m: 'notfair_mrT.mp3'};
 const MOTOR = {tornado: ['tornado', 1], bumble: ['bumble', 1], buffy: ['bumble', 0.78], sooky: ['sooky', 1], hoverjet: ['sooky', 1.3], steam: ['tornado', 0.85], barrel: ['bumble', 0.9]};   // Buffy borrows Bumble's grumble, lower
 function audioOn() { if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
   try { AC = new (window.AudioContext || window.webkitAudioContext)(); AG = AC.createGain(); AG.gain.value = sndOn ? 1 : 0; AG.connect(AC.destination);
@@ -708,10 +708,10 @@ function patrol(dt) {
 }
 // What she does when she catches you (Craig 2026-12-14: the dizzy spin had to go). Options A/B/C in the tray.
 function grimCatch(nx, nz) {
-  sfx('clank', 0.7); const gs = grimState; spotted = 0; gs.calm = 4; gs.wp = LV.grimZone ? zoneSpot({x: LV.grim[0], z: LV.grim[1]}, LV.grimZone.r * 0.75) : freeSpot();   // then she stalks off for a few seconds
+  if (HV.onFoot) sfx(S.hoover === 'pickerm' ? 'notfair_m' : 'notfair_f', 1); else sfx('clank', 0.7); const gs = grimState; spotted = 0; gs.calm = 4; gs.wp = LV.grimZone ? zoneSpot({x: LV.grim[0], z: LV.grim[1]}, LV.grimZone.r * 0.75) : freeSpot();   // then she stalks off for a few seconds
   if (S.gfx === 'B') { stun = 0.5; stunKind = 'bump'; hv.userData.v.set(nx * 1.5, nz * 1.5); const n = spill(3); popText(n ? `Bag tipped out! -${n}` : 'Tsk tsk!'); }
   else if (S.gfx === 'C') { stun = 1.4; stunKind = 'tow'; tow = {t: 0, fx: hv.position.x, fz: hv.position.z}; hv.userData.v.set(0, 0); popText('Back to the start!'); }
-  else { stun = 2.2; stunKind = 'plug'; hv.userData.v.set(0, 0); if (HV.battery) { battery = Math.max(0, battery - 0.3); popText('Switched off!'); } else popText(HV.onFoot ? 'Told off!' : 'Unplugged!'); }
+  else { stun = 2.2; stunKind = 'plug'; hv.userData.v.set(0, 0); if (HV.battery) { battery = Math.max(0, battery - 0.3); popText('Switched off!'); } else popText(HV.onFoot ? "Told off! That's not fair!" : 'Unplugged!'); }
 }
 function spill(n) {   // the last n things you hoovered fly back out onto the floor beside her
   const out = mess.filter(m => m.item && m.eaten > 0 && !m.fly).sort((a, b) => b.eatT - a.eatT).slice(0, n);
