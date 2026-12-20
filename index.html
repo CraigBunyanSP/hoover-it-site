@@ -228,7 +228,7 @@ setInterval(() => { const ov = document.getElementById('over'), t = bsOn ? 0.6 :
   if (!t && !MUSIC.volume && !MUSIC.paused) MUSIC.pause(); }, 50);
 // Hoover sounds (the picks from the sound thread): motor loop per hoover that winds up with speed and down when
 // unplugged or at the bell, the damage clank when Miss Grimble catches you, the real school bell, a little gulp per item.
-let AC = null, AG = null, sndOn = true; const BUF = {}, SFILES = {tornado: 'tornado_loop.wav', bumble: 'bumble_loop.wav', sooky: 'sooky_loop.wav', clank: 'damage_clank.wav', bell: 'bell_short.mp3', amb_chat: 'amb_chat.mp3', amb_yard: 'amb_yard.mp3'};
+let AC = null, AG = null, sndOn = true; const BUF = {}, SFILES = {tornado: 'tornado_loop.wav', bumble: 'bumble_loop.wav', sooky: 'sooky_loop.wav', clank: 'damage_clank.wav', bell: 'bell_short.mp3', amb_chat: 'amb_chat.mp3', amb_yard: 'amb_yard.mp3', comeon_f: 'comeon_mrsT.mp3', comeon_m: 'comeon_mrT.mp3'};
 const MOTOR = {tornado: ['tornado', 1], bumble: ['bumble', 1], buffy: ['bumble', 0.78], sooky: ['sooky', 1], hoverjet: ['sooky', 1.3], steam: ['tornado', 0.85], barrel: ['bumble', 0.9]};   // Buffy borrows Bumble's grumble, lower
 function audioOn() { if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
   try { AC = new (window.AudioContext || window.webkitAudioContext)(); AG = AC.createGain(); AG.gain.value = sndOn ? 1 : 0; AG.connect(AC.destination);
@@ -530,7 +530,7 @@ function tangleTick(dt) {
   tangleGrace = Math.max(0, tangleGrace - dt);
   if (intro || bell || tangleGrace > 0 || stunKind === 'tow') return;   // Craig 2026-12-20: teachers get caught too
   for (const t of tangles) if (Math.hypot(t.o.position.x - hv.position.x, t.o.position.z - hv.position.z) < HV.r + 0.176) {
-    tangleT = TANGLE_T; stun = TANGLE_T; stunKind = 'tangle'; hv.userData.v.set(0, 0); tangleCard(true, t.kind); if (HV.onFoot) { grumble(S.hoover === 'pickerm'); popText('Grrr!'); } else sfx('clank', 0.55, 0.7); break; }
+    tangleT = TANGLE_T; stun = TANGLE_T; stunKind = 'tangle'; hv.userData.v.set(0, 0); tangleCard(true, t.kind); if (HV.onFoot) { const k = S.hoover === 'pickerm' ? 'comeon_m' : 'comeon_f'; if (BUF[k]) sfx(k, 1); else grumble(S.hoover === 'pickerm'); popText('Come on!'); } else sfx('clank', 0.55, 0.7); break; }
 }
 let indoorHv = 'tornado', teacherHv = 'picker';   // the last hoover and the last teacher picked
 function fitHoover() {   // hoovers indoors, a teacher in the playground
