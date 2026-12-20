@@ -508,17 +508,29 @@ function placeTangles() {
     const kind = TANGLE_KINDS[(i + (S.level.charCodeAt(1) || 0)) % 3], o = buildTangle(kind[0]); o.position.set(p.x, 0, p.z); o.rotation.y = Math.random() * 6.28;
     tangleGrp.add(o); tangles.push({o, kind}); used.push(p); i++; }
 }
-function tangleCard(on, kind) { const c = $('tangle'); if (!c) return; c.style.display = on ? 'grid' : 'none'; if (on) { $('tangleWhat').textContent = `Caught in ${kind[1]}! The clock keeps ticking.`; $('tangleBar').style.width = '0%'; } }
+function grumble(low) {   // Craig 2026-12-20: a teacher's "hmmph... grr" mutter, synthesised (voice-like buzz through vowel formants)
+  if (!AC) return; const t0 = AC.currentTime, f0 = low ? 105 : 190, out = AC.createGain(); out.gain.value = 0.9; out.connect(AG);
+  const syl = [[0, 0.32, 1.0, 0.82, [520, 900]], [0.38, 0.22, 1.12, 0.9, [450, 800]], [0.66, 0.5, 0.95, 0.7, [600, 1000]]];   // start, length, pitch from/to, vowel formants
+  for (const [st, len, pa, pb, fm] of syl) {
+    const o = AC.createOscillator(), g = AC.createGain(), t = t0 + st; o.type = 'sawtooth';
+    o.frequency.setValueAtTime(f0 * pa, t); o.frequency.linearRampToValueAtTime(f0 * pb, t + len);
+    const vib = AC.createOscillator(), vg = AC.createGain(); vib.frequency.value = 22; vg.gain.value = f0 * 0.05; vib.connect(vg).connect(o.frequency);   // gravelly growl
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.22, t + 0.04); g.gain.setValueAtTime(0.2, t + len * 0.7); g.gain.exponentialRampToValueAtTime(0.001, t + len);
+    o.connect(g); for (const f of fm) { const b = AC.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = low ? f * 0.85 : f; b.Q.value = 6; g.connect(b).connect(out); }
+    const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 400; g.connect(lp).connect(out);
+    o.start(t); vib.start(t); o.stop(t + len + 0.05); vib.stop(t + len + 0.05); }
+}
+function tangleCard(on, kind) { const c = $('tangle'); if (!c) return; c.style.display = on ? 'grid' : 'none'; if (on) { $('tangleWhat').textContent = HV.onFoot ? `${HV.name} is picking off ${kind[1]}! The clock keeps ticking.` : `Caught in ${kind[1]}! The clock keeps ticking.`; $('tangleBar').style.width = '0%'; } }
 function tangleTick(dt) {
   const now = performance.now();
   for (const t of tangles) t.o.userData.ring.material.opacity = 0.35 + 0.3 * (0.5 + 0.5 * Math.sin(now / 260));
-  if (tangleT > 0) { tangleT -= dt; hv.userData.v.set(0, 0); hv.rotation.y += Math.sin(now / 35) * 0.04;   // judders while you pick it free
+  if (tangleT > 0) { tangleT -= dt; hv.userData.v.set(0, 0); hv.rotation.y += HV.onFoot ? Math.sin(now / 160) * 0.025 : Math.sin(now / 35) * 0.04;   // judders while you pick it free (teachers just shake their heads)
     $('tangleBar').style.width = Math.min(100, (1 - tangleT / TANGLE_T) * 100) + '%';
     if (tangleT <= 0 || bell) { tangleT = 0; tangleGrace = 1.6; stun = 0; tangleCard(false); popText('Free!'); } return; }
   tangleGrace = Math.max(0, tangleGrace - dt);
-  if (HV.onFoot || intro || bell || tangleGrace > 0 || stunKind === 'tow') return;   // people just step over it
+  if (intro || bell || tangleGrace > 0 || stunKind === 'tow') return;   // Craig 2026-12-20: teachers get caught too
   for (const t of tangles) if (Math.hypot(t.o.position.x - hv.position.x, t.o.position.z - hv.position.z) < HV.r + 0.176) {
-    tangleT = TANGLE_T; stun = TANGLE_T; stunKind = 'tangle'; hv.userData.v.set(0, 0); tangleCard(true, t.kind); sfx('clank', 0.55, 0.7); break; }
+    tangleT = TANGLE_T; stun = TANGLE_T; stunKind = 'tangle'; hv.userData.v.set(0, 0); tangleCard(true, t.kind); if (HV.onFoot) { grumble(S.hoover === 'pickerm'); popText('Grrr!'); } else sfx('clank', 0.55, 0.7); break; }
 }
 let indoorHv = 'tornado', teacherHv = 'picker';   // the last hoover and the last teacher picked
 function fitHoover() {   // hoovers indoors, a teacher in the playground
